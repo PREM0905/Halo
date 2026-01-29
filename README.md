@@ -40,8 +40,8 @@ Follow these steps to get HALO running locally on your machine.
 
 1.  **Clone the repository:**
     ```bash
-    git clone https://github.com/Dhruv-9927/HALO.git
-    cd HALO
+   [ git clone https://github.com/PREM0905/Halo.
+    cd HALO -main
     ```
 
 2.  **Install dependencies:**
