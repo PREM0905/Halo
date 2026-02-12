@@ -1,0 +1,38 @@
+<svg width="1080" height="1920" xmlns="http://www.w3.org/2000/svg">
+  <!-- Simple Test Overlay: Rajasthani Poshak Body -->
+  
+  <!-- Dress body (torso area) -->
+  <ellipse cx="540" cy="950" rx="280" ry="420" fill="#FF6B9D" opacity="0.85"/>
+  <ellipse cx="540" cy="950" rx="260" ry="400" fill="#FF1493" opacity="0.7"/>
+  
+  <!-- Decorative border -->
+  <ellipse cx="540" cy="950" rx="240" ry="380" fill="none" stroke="#FFD700" stroke-width="8" opacity="0.9"/>
+  
+  <!-- Mirror work pattern (circles) -->
+  <circle cx="440" cy="850" r="15" fill="#FFD700" opacity="0.8"/>
+  <circle cx="540" cy="820" r="15" fill="#FFD700" opacity="0.8"/>
+  <circle cx="640" cy="850" r="15" fill="#FFD700" opacity="0.8"/>
+  <circle cx="490" cy="920" r="12" fill="#FFFFFF" opacity="0.7"/>
+  <circle cx="590" cy="920" r="12" fill="#FFFFFF" opacity="0.7"/>
+  <circle cx="440" cy="1000" r="12" fill="#FFFFFF" opacity="0.7"/>
+  <circle cx="640" cy="1000" r="12" fill="#FFFFFF" opacity="0.7"/>
+  
+  <!-- Skirt (hip area) -->
+  <path d="M 260 1100 Q 540 1050 820 1100 L 900 1550 Q 540 1600 180 1550 Z" 
+        fill="#FF4500" opacity="0.85"/>
+  <path d="M 280 1120 Q 540 1070 800 1120 L 880 1530 Q 540 1580 200 1530 Z" 
+        fill="#FF6347" opacity="0.7"/>
+  
+  <!-- Decorative waistband -->
+  <rect x="240" y="1080" width="600" height="30" rx="15" fill="#FFD700" opacity="0.9"/>
+  
+  <!-- Bandhani dots pattern on skirt -->
+  <circle cx="380" cy="1250" r="8" fill="#FFFFFF" opacity="0.6"/>
+  <circle cx="450" cy="1280" r="8" fill="#FFFFFF" opacity="0.6"/>
+  <circle cx="520" cy="1250" r="8" fill="#FFFFFF" opacity="0.6"/>
+  <circle cx="590" cy="1280" r="8" fill="#FFFFFF" opacity="0.6"/>
+  <circle cx="660" cy="1250" r="8" fill="#FFFFFF" opacity="0.6"/>
+  <circle cx="420" cy="1350" r="8" fill="#FFD700" opacity="0.6"/>
+  <circle cx="540" cy="1380" r="8" fill="#FFD700" opacity="0.6"/>
+  <circle cx="660" cy="1350" r="8" fill="#FFD700" opacity="0.6"/>
+</svg>

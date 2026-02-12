@@ -1,0 +1,1010 @@
+"use client";
+
+import { useMemo, useState, useRef, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useTheme } from '@/components/ThemeProvider';
+import { Sun, Moon, Film, MessageCircle, CircleDot, Volume2, VolumeX, Heart, MessageSquare, Share2, MoreVertical, TrendingUp, Flame } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useJoinedHaloContext } from './JoinedHaloProvider';
+import ThemeToggle from '@/components/ThemeToggle';
+import { TrendingItem, TrendingResponse, TrendingFilter, FILTER_CATEGORIES, FILTER_METADATA } from '@/lib/types/trending';
+
+// Refactored landing for /home hub with feed-first, orbit-minimized UX
+
+export default function Home() {
+  const router = useRouter();
+  const { theme, setTheme } = useTheme();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [orbitExpanded, setOrbitExpanded] = useState(false); // Default: minimized
+  const [messagesOpen, setMessagesOpen] = useState(false);
+  const [activeView, setActiveView] = useState<'feed' | 'reels' | 'trending'>('feed');
+  const [mutedVideos, setMutedVideos] = useState<{[key: number]: boolean}>({});
+  const videoRefs = useRef<{[key: number]: HTMLVideoElement | null}>({});
+  const { joined } = useJoinedHaloContext();
+  
+  // Trending state
+  const [trendingData, setTrendingData] = useState<TrendingItem[]>([]);
+  const [trendingLoading, setTrendingLoading] = useState(false);
+  const [trendingError, setTrendingError] = useState<string | null>(null);
+  const [activeFilter, setActiveFilter] = useState<TrendingFilter>('for_you');
+  const [filterGroup, setFilterGroup] = useState<'social' | 'regional' | 'category'>('social');
+
+  const currentOrbit = useMemo(() => {
+    const total = joined.length;
+    if (!total) return [] as { id: string; x: number; y: number }[];
+    const radius = 108;
+    return joined.map((halo, idx) => {
+      const angle = (Math.PI * 2 * idx) / total - Math.PI / 2;
+      return {
+        id: halo.id,
+        x: Math.cos(angle) * radius,
+        y: Math.sin(angle) * radius,
+      };
+    });
+  }, [joined]);
+
+  const isDark = theme === 'dark';
+
+  // Mock feed data - Instagram-style posts with real aesthetic images
+  const mockPosts = [
+    { id: 1, user: 'Sarah Chen', avatar: '👩', title: 'Golden Hour Views', category: 'Photography', imageUrl: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=80', caption: 'Golden hour hitting different at the quad today ✨ Can\'t believe this view is free!', likes: 2847, comments: 142, time: '2h ago', badge: null },
+    { id: 2, user: 'Marcus Rodriguez', avatar: '👨‍🦱', title: 'Live Acoustic Session', category: 'Music', imageUrl: 'https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=800&q=80', caption: 'Live acoustic session at the student center! Original song coming soon 🎵🔥', likes: 1923, comments: 89, time: '3h ago', badge: '🎵 Live' },
+    { id: 3, user: 'Emma Davis', avatar: '👩‍🦰', title: 'Digital Art Project', category: 'Art & Design', imageUrl: 'https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?w=800&q=80', caption: 'Finally finished my digital art piece after 20 hours 💜 What do you think?', likes: 3421, comments: 267, time: '4h ago', badge: null, overlay: true },
+    { id: 4, user: 'Kai Tanaka', avatar: '🧑', title: 'Homemade Ramen', category: 'Food & Cooking', imageUrl: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=800&q=80', caption: 'Made ramen from scratch! Best decision ever 🍜🔥 Recipe in bio', likes: 4567, comments: 312, time: '5h ago', badge: null },
+    { id: 5, user: 'Zara Ahmed', avatar: '👩‍💼', title: 'Hackathon Live', category: 'Technology', imageUrl: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=800&q=80', caption: 'Hackathon vibes! 36 hours in and we\'re building something crazy 🚀💡', likes: 2156, comments: 98, time: '6h ago', badge: '● LIVE' },
+    { id: 6, user: 'Jake Morrison', avatar: '👨', title: 'Championship Victory', category: 'Sports', imageUrl: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?w=800&q=80', caption: 'Championship game!! We did it! 🏆 Undefeated season complete 💪', likes: 5892, comments: 445, time: '7h ago', badge: null },
+    { id: 7, user: 'Lily Park', avatar: '👩', title: 'Botanical Gardens', category: 'Nature & Travel', imageUrl: 'https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=800&q=80', caption: 'Photography club went to the botanical gardens today 🌸 Nature is the best artist', likes: 3241, comments: 178, time: '8h ago', badge: null },
+    { id: 8, user: 'Omar Hassan', avatar: '🧔', title: 'Hamlet Opening Night', category: 'Theater & Arts', imageUrl: 'https://images.unsplash.com/photo-1503095396549-807759245b35?w=800&q=80', caption: 'Opening night tomorrow! Come watch our production of Hamlet 🎪✨', likes: 1876, comments: 134, time: '9h ago', badge: null, overlay: true, overlayText: 'Opening Tomorrow' },
+    { id: 9, user: 'Sofia Martinez', avatar: '👩‍🎓', title: 'Finals Survival Guide', category: 'Student Life', imageUrl: 'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=800&q=80', caption: 'Finals week survival guide: coffee, notes, and positive vibes ☕📝 You got this!', likes: 4123, comments: 289, time: '10h ago', badge: null },
+    { id: 10, user: 'Ryan Cooper', avatar: '👨‍💻', title: 'Esports Tournament', category: 'Gaming', imageUrl: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=800&q=80', caption: 'Esports tournament was INSANE! GG to everyone who competed 🎮🔥', likes: 3654, comments: 203, time: '11h ago', badge: '🔴 TOURNAMENT' },
+    { id: 11, user: 'Aisha Nkrumah', avatar: '👩‍🔬', title: 'Lab Breakthrough', category: 'Science & Research', imageUrl: 'https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?w=800&q=80', caption: 'Lab breakthrough! Our research might actually help people 🧬💙 Science is magic', likes: 2987, comments: 167, time: '12h ago', badge: null },
+    { id: 12, user: 'Diego Silva', avatar: '🧑‍🎨', title: 'Short Film Wrap', category: 'Film & Media', imageUrl: 'https://images.unsplash.com/photo-1485846234645-a62644f84728?w=800&q=80', caption: 'Just wrapped filming for our short film project! Can\'t wait to show you all 🎥✨', likes: 2543, comments: 145, time: '13h ago', badge: null, overlay: true, overlayText: '🎥 Behind the Scenes' },
+    { id: 13, user: 'Nina Petrov', avatar: '👩‍🦳', title: 'Morning Run', category: 'Fitness & Health', imageUrl: 'https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?w=800&q=80', caption: 'Morning run hits different when the campus is quiet 🌅 5K done before breakfast!', likes: 1789, comments: 76, time: '14h ago', badge: null },
+    { id: 14, user: 'Chris Thompson', avatar: '👨‍🍳', title: 'Late Night Pizza Party', category: 'Food & Social', imageUrl: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800&q=80', caption: 'Late night pizza party in the dorms! Who says college food has to be boring? 🍕😋', likes: 3892, comments: 234, time: '15h ago', badge: 'Fresh & Hot!' },
+    { id: 15, user: 'Mia Rodriguez', avatar: '👩‍🎤', title: 'Karaoke Night', category: 'Entertainment', imageUrl: 'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=800&q=80', caption: 'Karaoke night was absolutely legendary!! My throat hurts but it was worth it 🎤💃', likes: 2654, comments: 187, time: '16h ago', badge: null, overlay: true },
+  ];
+
+  // Mock reels data - Instagram-style vertical videos with REAL working URLs
+  const mockReels = [
+    { id: 1, user: 'Alex Rivera', avatar: '🧑', category: 'Action', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4', caption: 'Epic skateboard trick downtown! 🛹🔥', views: '125K', likes: 8924, comments: 342, time: '1h ago', mood: 'hype', sound: 'Upbeat Hip Hop' },
+    { id: 2, user: 'Maya Johnson', avatar: '👩', category: 'Lifestyle', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4', caption: 'Morning coffee routine ☕✨ The vibes are immaculate', views: '89K', likes: 6547, comments: 234, time: '2h ago', mood: 'chill', sound: 'Lo-Fi Beats' },
+    { id: 3, user: 'Chris Lee', avatar: '👨', category: 'Campus Life', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4', caption: 'Campus tour vibes 🎓 Best place on earth!', views: '156K', likes: 12034, comments: 567, time: '3h ago', mood: 'upbeat', sound: 'Indie Pop' },
+    { id: 4, user: 'Sophia Martinez', avatar: '👩‍🦰', category: 'Dance', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4', caption: 'Dance challenge accepted! 💃🔥 #TrendingNow', views: '234K', likes: 18765, comments: 892, time: '4h ago', mood: 'energetic', sound: 'Viral Dance Mix' },
+    { id: 5, user: 'James Wilson', avatar: '🧔', category: 'Food', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4', caption: 'Cooking pasta like a pro 🍝👨‍🍳', views: '98K', likes: 7432, comments: 445, time: '5h ago', mood: 'cozy', sound: 'Italian Vibes' },
+    { id: 6, user: 'Emma Stone', avatar: '👩‍🦱', category: 'Urban', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4', caption: 'City lights never disappoint 🌆✨', views: '167K', likes: 13245, comments: 678, time: '6h ago', mood: 'dreamy', sound: 'Ambient Chill' },
+    { id: 7, user: 'David Kim', avatar: '👨‍🦰', category: 'Travel', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4', caption: 'Sunset views hitting different today 🌅', views: '145K', likes: 11892, comments: 534, time: '7h ago', mood: 'peaceful', sound: 'Acoustic Guitar' },
+    { id: 8, user: 'Lisa Park', avatar: '👩', category: 'Nature', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4', caption: 'Mother nature showing off 🌿💚', views: '92K', likes: 7654, comments: 321, time: '8h ago', mood: 'calm', sound: 'Nature Sounds' },
+    { id: 9, user: 'Ryan Cooper', avatar: '👨‍💻', category: 'Tech', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4', caption: 'Late night coding session 💻🌙', views: '134K', likes: 9876, comments: 456, time: '9h ago', mood: 'focused', sound: 'Electronic Chill' },
+    { id: 10, user: 'Nina Roberts', avatar: '👩‍🎤', category: 'Music', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4', caption: 'Live performance energy! 🎸🔥', views: '201K', likes: 15643, comments: 789, time: '10h ago', mood: 'hype', sound: 'Live Concert' },
+    { id: 11, user: 'Marcus Hayes', avatar: '🧑‍🦱', category: 'Fitness', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/VolkswagenGTIReview.mp4', caption: 'Morning workout motivation 💪🏽', views: '87K', likes: 6234, comments: 298, time: '11h ago', mood: 'energetic', sound: 'Gym Beats' },
+    { id: 12, user: 'Aria Chen', avatar: '👩‍🎨', category: 'Art', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/WeAreGoingOnBullrun.mp4', caption: 'Art process is everything 🎨✨', views: '112K', likes: 8765, comments: 423, time: '12h ago', mood: 'creative', sound: 'Indie Acoustic' },
+    { id: 13, user: 'Jake Morrison', avatar: '👨', category: 'Sports', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/WhatCarCanYouGetForAGrand.mp4', caption: 'Game day! Nothing beats this 🏀🔥', views: '178K', likes: 14231, comments: 645, time: '13h ago', mood: 'hype', sound: 'Stadium Vibes' },
+    { id: 14, user: 'Sofia Martinez', avatar: '👩‍🎓', category: 'Student Life', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4', caption: 'Study grind never stops 📚☕', views: '95K', likes: 7123, comments: 356, time: '14h ago', mood: 'focused', sound: 'Study Lo-Fi' },
+    { id: 15, user: 'Tyler Banks', avatar: '🧑', category: 'Night Life', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4', caption: 'Night city vibes are unmatched 🌃✨', views: '189K', likes: 15678, comments: 723, time: '15h ago', mood: 'dreamy', sound: 'Synthwave' },
+    { id: 16, user: 'Mia Rodriguez', avatar: '👩‍🦰', category: 'Friends', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4', caption: 'Weekend with the crew! 😎🎉', views: '143K', likes: 11234, comments: 567, time: '16h ago', mood: 'fun', sound: 'Party Mix' },
+    { id: 17, user: 'Oliver Zhang', avatar: '👨‍🦱', category: 'Photography', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4', caption: 'Golden hour magic 📸🌞', views: '156K', likes: 12890, comments: 634, time: '17h ago', mood: 'aesthetic', sound: 'Cinematic Ambient' },
+    { id: 18, user: 'Zara Ahmed', avatar: '👩‍💼', category: 'Motivation', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4', caption: 'Chase your dreams! 🚀💫 No excuses', views: '201K', likes: 16789, comments: 891, time: '18h ago', mood: 'inspiring', sound: 'Epic Motivational' },
+  ];
+
+  // Fetch trending data on mount and when view changes to trending
+  useEffect(() => {
+    if (activeView === 'trending' && trendingData.length === 0 && !trendingLoading) {
+      fetchTrendingData();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeView]);
+
+  const fetchTrendingData = async () => {
+    setTrendingLoading(true);
+    setTrendingError(null);
+    
+    try {
+      const response = await fetch('/api/trending');
+      const result: TrendingResponse = await response.json();
+      
+      if (result.success && result.data) {
+        setTrendingData(result.data);
+      } else {
+        throw new Error(result.error || 'Failed to fetch trending data');
+      }
+    } catch (error) {
+      console.error('Error fetching trending data:', error);
+      setTrendingError('Unable to load trending updates. Please try again later.');
+      setTrendingData([]); // Clear data on error
+    } finally {
+      setTrendingLoading(false);
+    }
+  };
+
+  // Filter and sort trending data based on active filter
+  const filteredTrendingData = useMemo(() => {
+    let filtered = [...trendingData];
+    
+    // Apply category filtering
+    const allowedCategories = FILTER_CATEGORIES[activeFilter];
+    filtered = filtered.filter(item => allowedCategories.includes(item.category));
+    
+    // Apply special filter logic
+    switch (activeFilter) {
+      case 'for_you':
+        // Sort by confidence score (personalized)
+        filtered.sort((a, b) => b.confidence_score - a.confidence_score);
+        break;
+        
+      case 'popular':
+        // Sort by engagement/trending count
+        filtered.sort((a, b) => (b.trending_count || 0) - (a.trending_count || 0));
+        break;
+        
+      case 'recent':
+        // Sort by timestamp (newest first)
+        filtered.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+        break;
+        
+      case 'nearby':
+        // Filter by distance < 5km
+        filtered = filtered.filter(item => item.location && (item.location.distance_km || 0) <= 5);
+        filtered.sort((a, b) => (a.location?.distance_km || 999) - (b.location?.distance_km || 999));
+        break;
+        
+      case 'city':
+        // Filter by same city, distance < 50km
+        filtered = filtered.filter(item => item.location && (item.location.distance_km || 0) <= 50);
+        filtered.sort((a, b) => (b.trending_count || 0) - (a.trending_count || 0));
+        break;
+        
+      case 'regional':
+        // Filter by same region/state, distance < 500km
+        filtered = filtered.filter(item => item.location && (item.location.distance_km || 0) <= 500);
+        filtered.sort((a, b) => (b.trending_count || 0) - (a.trending_count || 0));
+        break;
+        
+      case 'global':
+        // No distance filter, any location
+        filtered.sort((a, b) => (b.trending_count || 0) - (a.trending_count || 0));
+        break;
+        
+      default:
+        // For category filters, sort by confidence and trending
+        filtered.sort((a, b) => {
+          const scoreA = a.confidence_score + (a.trending_count || 0) / 100;
+          const scoreB = b.confidence_score + (b.trending_count || 0) / 100;
+          return scoreB - scoreA;
+        });
+    }
+    
+    return filtered
+    return trendingData.filter(item => allowedCategories.includes(item.category));
+  }, [trendingData, activeFilter]);
+
+  // Helper to format timestamp
+  const formatTimeAgo = (timestamp: string) => {
+    const now = new Date();
+    const then = new Date(timestamp);
+    const diffMs = now.getTime() - then.getTime();
+    const diffMins = Math.floor(diffMs / 60000);
+    
+    if (diffMins < 1) return 'just now';
+    if (diffMins < 60) return `${diffMins} min ago`;
+    
+    const diffHours = Math.floor(diffMins / 60);
+    if (diffHours < 24) return `${diffHours}h ago`;
+    
+    const diffDays = Math.floor(diffHours / 24);
+    return `${diffDays}d ago`;
+  };
+
+  // Helper to get category emoji
+  const getCategoryEmoji = (category: string) => {
+    const emojiMap: Record<string, string> = {
+      social: '📱',
+      culture: '🎭',
+      tech: '💻',
+      campus: '🎓',
+      nightlife: '🌙',
+      memes: '😂',
+      events: '🎉'
+    };
+    return emojiMap[category] || '📌';
+  };
+
+  return (
+    <main className={`min-h-screen w-full font-sans ${isDark ? 'bg-black text-white' : 'bg-white text-black'} relative overflow-hidden`}>
+      {/* Header */}
+      <div className="w-full px-4 pt-8 pb-4 flex justify-between items-start relative z-20">
+        <div className="flex flex-col items-start gap-2">
+          <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full border text-sm ${isDark ? 'bg-gray-900 border-gray-700 text-gray-300' : 'bg-gray-100 border-gray-300 text-gray-700'}`}>
+            <span className="inline-block w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+            <span className="font-bold">9,515 active</span>
+          </div>
+          <button
+            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+            className={`w-10 h-10 rounded-full border shadow flex items-center justify-center ${isDark ? 'bg-gray-900 border-gray-700 text-gray-200' : 'bg-white border-gray-300 text-gray-800'}`}
+            aria-label="Toggle dark mode"
+            title={theme === 'dark' ? 'Switch to Light' : 'Switch to Dark'}
+          >
+            {theme === 'dark' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+          </button>
+        </div>
+        
+        <div className="text-center -ml-24">
+          <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight text-center">Your Orbit Hub</h1>
+          <p className={`${isDark ? 'text-gray-300' : 'text-gray-600'} mt-2 font-medium text-center`}>
+            {orbitExpanded ? 'Jump into a circle. Nearby, Previous, or College / Workplace — all from one place.' : 'Discover, connect, and explore your community'}
+          </p>
+        </div>
+
+        <div className="relative justify-self-end">
+          <div className="absolute -top-1 right-16"><ThemeToggle /></div>
+          <button
+            onClick={() => setMenuOpen(v => !v)}
+            className={`w-12 h-12 rounded-full border shadow flex items-center justify-center ${isDark ? 'bg-gray-900 border-gray-700' : 'bg-white border-gray-300'}`}
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
+          >
+            <span className={`font-black ${isDark ? 'text-white' : 'text-black'}`}>☺</span>
+          </button>
+          {menuOpen && (
+            <div role="menu" className={`absolute right-0 mt-2 w-60 rounded-2xl border shadow-lg overflow-hidden z-50 ${isDark ? 'bg-gray-950 border-gray-800' : 'bg-white border-gray-200'}`}>
+              <div className={`px-4 py-3 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
+                <div className="text-sm opacity-70">Signed in as</div>
+                <div className="font-bold truncate">you@halo.app</div>
+              </div>
+              <div className={`${isDark ? 'border-t border-gray-800' : 'border-t border-gray-200'}`} />
+              <button onClick={() => { setMenuOpen(false); router.push('/profile/me'); }} className={`w-full text-left px-4 py-3 text-sm ${isDark ? 'hover:bg-gray-900 text-gray-200' : 'hover:bg-gray-100 text-gray-800'}`}>Profile</button>
+              <button onClick={() => { setMenuOpen(false); router.push('/settings'); }} className={`w-full text-left px-4 py-3 text-sm ${isDark ? 'hover:bg-gray-900 text-gray-200' : 'hover:bg-gray-100 text-gray-800'}`}>Settings</button>
+              <button onClick={() => { setMenuOpen(false); router.push('/help'); }} className={`w-full text-left px-4 py-3 text-sm ${isDark ? 'hover:bg-gray-900 text-gray-200' : 'hover:bg-gray-100 text-gray-800'}`}>Help & Support</button>
+              <div className={`${isDark ? 'border-t border-gray-800' : 'border-t border-gray-200'}`} />
+              <button onClick={() => { setMenuOpen(false); router.push('/#hero'); }} className={`w-full text-left px-4 py-3 text-sm font-bold ${isDark ? 'text-red-400 hover:bg-gray-900' : 'text-red-600 hover:bg-gray-100'}`}>Sign out</button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Orbit Container - Only visible when expanded */}
+      {orbitExpanded && (
+        <div className="relative w-full flex items-center justify-center pb-16 mt-12">
+          <motion.div
+            className="relative"
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.8 }}
+            transition={{ type: 'spring', stiffness: 200, damping: 25 }}
+          >
+            <div className="relative w-[504px] h-[504px]">
+              <div className={`absolute inset-0 rounded-full ${isDark ? 'bg-white/10' : 'bg-black/10'} blur-[120px]`} />
+              <div className={`absolute inset-10 rounded-full ${isDark ? 'ring-2 ring-white/15' : 'ring-2 ring-black/15'} shadow-[0_0_120px_rgba(255,255,255,0.15)]`} />
+
+              {Array.from({ length: 8 }).map((_, i) => (
+                <motion.span
+                  key={i}
+                  className={`absolute w-1.5 h-1.5 rounded-full ${theme === 'dark' ? 'bg-white/30' : 'bg-black/20'}`}
+                  style={{ left: `${10 + i * 11}%`, top: `${18 + (i % 3) * 20}%` }}
+                  animate={{ y: [0, -6, 0], opacity: [0.4, 0.9, 0.4] }}
+                  transition={{ duration: 3 + (i % 3), repeat: Infinity, ease: 'easeInOut' }}
+                />
+              ))}
+
+              <button
+                onClick={() => router.push('/home/nearby')}
+                className={`absolute -translate-x-1/2 -translate-y-1/2 w-[115px] h-[115px] rounded-full font-bold shadow-lg border backdrop-blur-md transition origin-center text-sm ${isDark ? 'bg-white text-black border-white/20' : 'bg-black text-white border-black/20'}`}
+                style={{ left: 'calc(50% + 0px)', top: 'calc(50% - 234px)' }}
+              >
+                Nearby
+              </button>
+
+              <motion.button
+                onClick={() => router.push('/home/previous')}
+                className={`absolute -translate-x-1/2 -translate-y-1/2 w-[115px] h-[115px] rounded-full font-bold shadow-lg border backdrop-blur-md transition origin-center text-sm ${isDark ? 'bg-white text-black border-white/20' : 'bg-black text-white border-black/20'}`}
+                style={{ left: 'calc(50% - 202px)', top: 'calc(50% + 117px)' }}
+              >
+                Previous Halo
+              </motion.button>
+
+              <motion.button
+                onClick={() => router.push('/home/college')}
+                className={`absolute -translate-x-1/2 -translate-y-1/2 w-[115px] h-[115px] rounded-full font-bold shadow-lg border backdrop-blur-md transition text-center px-2 origin-center text-sm ${isDark ? 'bg-white text-black border-white/20' : 'bg-black text-white border-black/20'}`}
+                style={{ left: 'calc(50% + 202px)', top: 'calc(50% + 117px)' }}
+              >
+                College / Workplace
+              </motion.button>
+
+              <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <div className={`relative w-[288px] h-[288px] rounded-full ${isDark ? 'border border-white/15 bg-white/5' : 'border border-black/15 bg-black/5'} backdrop-blur`}>
+                  <div className={`absolute inset-9 rounded-full border-dashed ${isDark ? 'border-white/20' : 'border-black/15'}`} />
+                  <button
+                    onClick={() => router.push('/home/current')}
+                    className={`absolute inset-0 flex flex-col items-center justify-center gap-1 px-6 text-center rounded-full pointer-events-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${isDark ? 'focus-visible:ring-white/70 focus-visible:ring-offset-black' : 'focus-visible:ring-black/40 focus-visible:ring-offset-white'}`}
+                  >
+                    <span className="text-sm uppercase tracking-[0.2em] opacity-60">Current Halo</span>
+                    {joined.length ? (
+                      <span className="text-2xl font-extrabold">{joined.length} active orbit{joined.length > 1 ? 's' : ''}</span>
+                    ) : (
+                      <span className="text-xs opacity-70 max-w-[180px]">Join a halo from Nearby to light up this orbit.</span>
+                    )}
+                    <span className="text-xs mt-1 opacity-60">Tap to review highlights</span>
+                  </button>
+                  {currentOrbit.map((pos, idx) => {
+                    const halo = joined[idx];
+                    return (
+                      <div
+                        key={halo.id}
+                        className="pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2"
+                        style={{ left: `calc(50% + ${pos.x}px)`, top: `calc(50% + ${pos.y}px)` }}
+                      >
+                        <motion.button
+                          onClick={() => router.push(`/home/nearby/chat?id=${halo.id}`)}
+                          className={`px-3 py-2 rounded-full text-xs font-semibold shadow border backdrop-blur ${isDark ? 'bg-white text-black border-white/20' : 'bg-black text-white border-black/20'}`}
+                          whileHover={{ scale: 1.05 }}
+                          transition={{ type: 'spring', stiffness: 240, damping: 18 }}
+                        >
+                          {halo.name}
+                        </motion.button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      )}
+
+      {/* Feed/Reels View - Only show when orbit is minimized */}
+      <AnimatePresence>
+        {!orbitExpanded && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            transition={{ duration: 0.3 }}
+            className={activeView === 'feed' ? "w-full max-w-[470px] mx-auto px-0 pb-32 pt-4" : ""}
+          >
+            {activeView === 'feed' ? (
+              // Instagram-like Feed - Data-driven post cards
+              <>
+                {mockPosts.map((post, idx) => (
+                  <motion.div
+                    key={post.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: idx * 0.05 }}
+                    className={`mb-4 border-b ${isDark ? 'border-white/10' : 'border-black/10'}`}
+                  >
+                    {/* Post Header */}
+                    <div className="flex items-center gap-3 px-3 pb-3">
+                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-sm shadow-lg">
+                        {post.avatar}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="font-semibold text-sm">{post.user}</div>
+                        <div className={`text-xs flex items-center gap-1.5 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                          <span>{post.time}</span>
+                          {post.category && (
+                            <>
+                              <span>•</span>
+                              <span className="font-medium">
+                                {post.category}
+                              </span>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                      <button className="text-xl font-bold">⋯</button>
+                    </div>
+                    {/* Post Image - Real Photos with Instagram Aesthetic */}
+                    <div className={`w-full aspect-square relative overflow-hidden ${isDark ? 'bg-black' : 'bg-gray-100'}`}>
+                      {/* Main Image */}
+                      <img
+                        src={post.imageUrl}
+                        alt={post.title || post.caption}
+                        className="w-full h-full object-cover"
+                        loading="lazy"
+                      />
+                      
+                      {/* Badge (Live, Tournament, etc.) */}
+                      {post.badge && (
+                        <div className={`absolute z-10 ${post.badge.includes('LIVE') || post.badge.includes('●') ? 'top-3 left-3 bg-red-500/95' : post.badge.includes('TOURNAMENT') ? 'top-3 right-3 bg-purple-600/95' : 'top-3 left-3 bg-black/80'} backdrop-blur-md px-3 py-1 rounded text-white text-xs font-bold shadow-lg`}>
+                            {post.badge}
+                          </div>
+                      )}
+                      
+                      {/* Overlay text if present */}
+                      {post.overlayText && (
+                        <div className="absolute z-10 bottom-4 left-4 text-white text-sm font-semibold drop-shadow-2xl bg-black/40 backdrop-blur-sm px-3 py-1.5 rounded-lg">
+                            {post.overlayText}
+                          </div>
+                      )}
+                      
+                      {/* Hover overlay effect */}
+                      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-all duration-300"></div>
+                    </div>
+                    {/* Post Interactions & Caption */}
+                    <div className="p-4 space-y-2">
+                      {/* Action buttons */}
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-4">
+                          <button className="hover:scale-110 active:scale-95 transition-transform text-xl">❤️</button>
+                          <button className="hover:scale-110 active:scale-95 transition-transform text-xl">💬</button>
+                          <button className="hover:scale-110 active:scale-95 transition-transform text-xl">📤</button>
+                        </div>
+                        <button className="hover:scale-110 active:scale-95 transition-transform text-xl">🔖</button>
+                      </div>
+                      
+                      {/* Likes count */}
+                      <div className="font-bold text-sm">{post.likes.toLocaleString()} likes</div>
+                      
+                      {/* Post title (if present) */}
+                      {post.title && (
+                        <div className="font-bold text-sm">{post.title}</div>
+                      )}
+                      
+                      {/* Caption */}
+                      <div className="text-sm leading-relaxed">
+                        <span className="font-semibold">{post.user}</span>{' '}
+                        <span className={isDark ? 'text-gray-300' : 'text-gray-700'}>{post.caption}</span>
+                      </div>
+                      
+                      {/* Comments preview */}
+                      <button className={`text-sm ${isDark ? 'text-gray-400 hover:text-gray-300' : 'text-gray-600 hover:text-gray-800'} transition-colors`}>
+                        View all {post.comments} comments
+                      </button>
+                    </div>
+                  </motion.div>
+                ))}
+              </>
+            ) : activeView === 'reels' ? (
+              // Instagram Reels - Immersive vertical video experience with snap scrolling
+              <div className="fixed top-[140px] left-0 right-0 bottom-16 overflow-y-scroll snap-y snap-mandatory bg-black">
+                {mockReels.map((reel, idx) => {
+                  const isMuted = mutedVideos[reel.id] !== false; // Default muted
+                  
+                  return (
+                    <div
+                      key={reel.id}
+                      className="w-full h-[calc(100vh-204px)] snap-start snap-always flex items-center justify-center relative py-4"
+                    >
+                      {/* Video Container - Instagram Web style centered */}
+                      <div className="relative w-full max-w-[420px] h-full bg-black rounded-xl overflow-hidden shadow-2xl">
+                        <video
+                          ref={(el) => { videoRefs.current[reel.id] = el; }}
+                          src={reel.videoUrl}
+                          autoPlay={idx === 0}
+                          loop
+                          playsInline
+                          muted={isMuted}
+                          preload="auto"
+                          crossOrigin="anonymous"
+                          className="w-full h-full object-cover bg-black"
+                          onPlay={() => {
+                            console.log(`▶️ Video ${reel.id} started playing`);
+                            // Pause other videos when this one plays
+                            Object.entries(videoRefs.current).forEach(([id, video]) => {
+                              if (video && parseInt(id) !== reel.id) {
+                                video.pause();
+                              }
+                            });
+                          }}
+                          onLoadedData={(e) => {
+                            console.log(`✅ Video ${reel.id} loaded successfully:`, reel.videoUrl);
+                            console.log(`   Ready State: ${e.currentTarget.readyState} | Duration: ${e.currentTarget.duration}s`);
+                          }}
+                          onError={(e) => {
+                            console.error(`❌ Video ${reel.id} failed to load:`, reel.videoUrl);
+                            console.error(`   Error:`, e);
+                          }}
+                          onCanPlay={() => {
+                            console.log(`✓ Video ${reel.id} can play now`);
+                          }}
+                          onClick={(e) => {
+                            const video = e.currentTarget;
+                            if (video.paused) {
+                              video.play();
+                            } else {
+                              video.pause();
+                            }
+                          }}
+                          onLoadedMetadata={(e) => {
+                            console.log(`📊 Video ${reel.id} metadata loaded`);
+                            // Auto-play first video
+                            if (idx === 0) {
+                              e.currentTarget.play().catch(err => 
+                                console.error(`Failed to autoplay video ${reel.id}:`, err)
+                              );
+                            }
+                          }}
+                        />
+                        
+                        {/* Dark overlay for better text contrast */}
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20 pointer-events-none"></div>
+                        
+                        {/* Top Right - More Options */}
+                        <button className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center text-white hover:bg-black/60 transition-all">
+                          <MoreVertical className="w-5 h-5" />
+                        </button>
+                        
+                        {/* Bottom Left - Creator Info & Caption */}
+                        <div className="absolute bottom-0 left-0 right-16 p-4 z-10">
+                          {/* Creator */}
+                          <div className="flex items-center gap-2 mb-3">
+                            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-pink-500 to-purple-600 flex items-center justify-center text-xl shadow-lg border-2 border-white">
+                              {reel.avatar}
+                            </div>
+                            <div>
+                              <div className="font-bold text-white text-sm drop-shadow-lg">{reel.user}</div>
+                              <div className="text-white/80 text-xs drop-shadow-lg">{reel.time}</div>
+                            </div>
+                            <button className="ml-2 px-4 py-1 rounded-full text-xs font-bold bg-white text-black hover:bg-gray-200 transition-all">
+                              Follow
+                            </button>
+                          </div>
+                          
+                          {/* Caption */}
+                          <p className="text-white text-sm leading-relaxed mb-2 drop-shadow-lg line-clamp-2">
+                            {reel.caption}
+                          </p>
+                          
+                          {/* Sound/Music */}
+                          <div className="flex items-center gap-2 text-white/90 text-xs">
+                            <div className="flex items-center gap-1 bg-black/30 backdrop-blur-sm px-2 py-1 rounded-full">
+                              <span>🎵</span>
+                              <span className="font-medium">{reel.sound}</span>
+                            </div>
+                            <div className="flex items-center gap-1 bg-black/30 backdrop-blur-sm px-2 py-1 rounded-full">
+                              <span>👁️</span>
+                              <span className="font-medium">{reel.views}</span>
+                            </div>
+                          </div>
+                        </div>
+                        
+                        {/* Right Side - Action Buttons (Instagram Style) */}
+                        <div className="absolute bottom-4 right-4 flex flex-col gap-4 z-10">
+                          {/* Like */}
+                          <button className="flex flex-col items-center gap-1 hover:scale-110 transition-transform">
+                            <div className="w-12 h-12 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center text-white shadow-lg hover:bg-black/60">
+                              <Heart className="w-6 h-6" fill="white" />
+                            </div>
+                            <span className="text-white text-xs font-bold drop-shadow-lg">{reel.likes >= 1000 ? `${(reel.likes / 1000).toFixed(1)}K` : reel.likes}</span>
+                          </button>
+                          
+                          {/* Comment */}
+                          <button className="flex flex-col items-</h2>
+                    </div>
+                    <button
+                      onClick={fetchTrendingData}
+                      disabled={trendingLoading}
+                      className={`text-sm px-3 py-1 rounded-full ${isDark ? 'bg-white/10 hover:bg-white/20' : 'bg-black/5 hover:bg-black/10'} transition-colors disabled:opacity-50`}
+                    >
+                      {trendingLoading ? 'Updating...' : 'Refresh'}
+                    </button>
+                  </div>
+                  
+                  {/* Filter Group Tabs */}
+                  <div className="flex gap-2 mb-3">
+                    {(['social', 'regional', 'category'] as const).map((group) => (
+                      <button
+                        key={group}
+                        onClick={() => {
+                          setFilterGroup(group);
+                          // Auto-select first filter in group
+                          const firstFilter = Object.entries(FILTER_METADATA).find(([_, meta]) => meta.group === group)?.[0] as TrendingFilter;
+                          if (firstFilter) setActiveFilter(firstFilter);
+                        }}
+                        className={`flex-1 py-2 rounded-lg text-sm font-medium transition-all ${
+                          filterGroup === group
+                            ? 'bg-orange-500 text-white shadow-md'
+                            : isDark
+                            ? 'bg-white/5 text-white/60 hover:bg-white/10'
+                            : 'bg-black/5 text-black/60 hover:bg-black/10'
+                        }`}
+                      >
+                        {group === 'social' && '✨ For You'}
+                        {group === 'regional' && '📍 Location'}
+                        {group === 'category' && '📌 Topics'}
+                      </button>
+                    ))}
+                  </div>
+                  
+                  {/* Filter Pills - Show only current group */}
+                  <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+                    {(Object.entries(FILTER_METADATA)
+                      .filter(([_, meta]) => meta.group === filterGroup)
+                      .map(([filter]) => filter) as TrendingFilter[]).map((filter) => {
+                        const metadata = FILTER_METADATA[filter];
+                        return (
+                          <button
+                            key={filter}
+                            onClick={() => setActiveFilter(filter)}
+                            className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all ${
+                              activeFilter === filter
+                                ? 'bg-gradient-to-r from-orange-500 to-pink-500 text-white shadow-lg scale-105'
+                                : isDark
+                                ? 'bg-white/10 text-white/70 hover:bg-white/20 hover:scale-105'
+                                : 'bg-black/5 text-black/70 hover:bg-black/10 hover:scale-105'
+                            }`}
+                          >
+                            <span>{metadata.icon}</span>
+                            <span>{filter.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}</span>
+                          </button>
+                        );
+                      })}
+                  </div>
+                  
+                  {/* Active Filter Description */}
+                  <div className={`text-xs mt-2 mb-3 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                    {FILTER_METADATA[activeFilter].description} • {filteredTrendingData.length} items {/* Category Badge */}
+                        <div className="absolute top-4 left-4 z-10">
+                          <div className={`px-3 py-1.5 rounded-full text-xs font-bold text-white backdrop-blur-md shadow-lg ${
+                            reel.mood === 'hype' ? 'bg-red-500/80' :
+                            reel.mood === 'chill' ? 'bg-blue-500/80' :
+                            reel.mood === 'energetic' ? 'bg-orange-500/80' :
+                            reel.mood === 'dreamy' ? 'bg-purple-500/80' :
+                            reel.mood === 'peaceful' ? 'bg-green-500/80' :
+                            'bg-black/60'
+                          }`}>
+                            {reel.category}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              // Trending News & Updates Section
+              <>
+                <div className="mb-4">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-2">
+                      <TrendingUp className="w-6 h-6 text-orange-500" />
+                      <h2 className="text-2xl font-bold">Trending & Updates</h2>
+                    </div>
+                    <button
+                      onClick={fetchTrendingData}
+                      disabled={trendingLoading}
+                      className={`text-sm px-3 py-1 rounded-full ${isDark ? 'bg-white/10 hover:bg-white/20' : 'bg-black/5 hover:bg-black/10'} transition-colors disabled:opacity-50`}
+                    >
+                      {trendingLoading ? 'Updating...' : 'Refresh'}
+                    </button>
+                  </div>
+                  
+                  {/* Filter Pills */}
+                  <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+                    {(['all', 'nearby', 'campus', 'nightlife', 'tech', 'memes'] as TrendingFilter[]).map((filter) => (
+                      <button
+                        key={filter}
+                        onClick={() => setActiveFilter(filter)}
+                        className={`px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-all ${
+                          activeFilter === filter
+                            ? 'bg-orange-500 text-white shadow-lg scale-105'
+                            : isDark
+                            ? 'bg-white/10 text-white/70 hover:bg-white/20'
+                            : 'bg-black/5 text-black/70 hover:bg-black/10'
+                        }`}
+                      >
+                        {filter.charAt(0).toUpperCase() + filter.slice(1)}
+                      </button>
+                    ))}
+                  </div> flex-wrap">
+                          <span className="text-xs font-medium text-orange-500">
+                            {getCategoryEmoji(news.category)} {news.category.toUpperCase()}
+                          </span>
+                          {news.confidence_score >= 90 && (
+                            <span className={`text-xs font-bold ${isDark ? 'text-green-400' : 'text-green-600'}`}>
+                              ⚡ Hot
+                            </span>
+                          )}
+                          {/* Location Badge */}
+                          {news.location && (
+                            <span className={`text-xs px-2 py-0.5 rounded-full ${isDark ? 'bg-blue-500/20 text-blue-400' : 'bg-blue-100 text-blue-600'}`}>
+                              📍 {news.location.distance_km! < 5 ? 'Nearby' : news.location.distance_km! < 50 ? news.location.city : news.location.distance_km! < 500 ? news.location.region : news.location.country}
+                            </span>
+                          )}
+                        </div>
+                        <h3 className="font-bold text-sm line-clamp-2 mb-1">
+                          {news.title}
+                        </h3>
+                        <div className={`flex items-center gap-2 text-xs ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                          <span>{news.source}</span>
+                          <span>•</span>
+                          <span>{formatTimeAgo(news.timestamp)}</span>
+                        </div>
+                        {/* Engagement Stats */}
+                        <div className="flex items-center gap-3 mt-1.5">
+                          {news.trending_count && (
+                            <div className="flex items-center gap-1">
+                              <TrendingUp className="w-3 h-3 text-green-500" />
+                              <span className="text-xs font-medium text-green-500">
+                                {news.trending_count >= 1000 
+                                  ? `${(news.trending_count / 1000).toFixed(1)}K`
+                                  : news.trending_count}
+                              </span>
+                            </div>
+                          )}
+                          {news.engagement?.views && (
+                            <div className="flex items-center gap-1">
+                              <span className="text-xs">👁️</span>
+                              <span className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                                {news.engagement.views >= 1000 
+                                  ? `${(news.engagement.views / 1000).toFixed(0)}K`
+                                  : news.engagement.views}
+                              </span>
+                            </div>
+                          )}
+                          {news.engagement?.shares && (
+                            <div className="flex items-center gap-1">
+                              <Share2 className="w-3 h-3" />
+                              <span className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                                {news.engagement.shares}
+                              </span>
+                            </div>
+                          )}
+                          {news.engagement?.comments && (
+                            <div className="flex items-center gap-1">
+                              <MessageSquare className="w-3 h-3" />
+                              <span className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                                {news.engagement.comments}
+                              </span>
+                            </div>
+                          )}
+                        </div>ssName={`rounded-2xl border p-6 text-center ${isDark ? 'border-red-500/20 bg-red-500/5' : 'border-red-500/20 bg-red-50'}`}>
+                    <div className="text-red-500 mb-2">⚠️</div>
+                    <p className={`text-sm ${isDark ? 'text-red-400' : 'text-red-600'}`}>{trendingError}</p>
+                    <button
+                      onClick={fetchTrendingData}
+                      className="mt-3 px-4 py-2 rounded-full bg-red-500 text-white text-sm font-medium hover:bg-red-600 transition-colors"
+                    >
+                      Try Again
+                    </button>
+                  </div>
+                )}
+
+                {/* Empty State */}
+                {!trendingLoading && !trendingError && filteredTrendingData.length === 0 && (
+                  <div className={`rounded-2xl border p-8 text-center ${isDark ? 'border-white/10 bg-white/5' : 'border-black/10 bg-gray-50'}`}>
+                    <TrendingUp className={`w-12 h-12 mx-auto mb-3 ${isDark ? 'text-white/20' : 'text-black/20'}`} />
+                    <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                      No trends right now
+                    </p>
+                    <p className={`text-xs mt-1 ${isDark ? 'text-gray-500' : 'text-gray-500'}`}>
+                      Check back later for updates
+                    </p>
+                  </div>
+                )}
+
+                {/* Trending Items */}
+                {!trendingLoading && filteredTrendingData.map((news, idx) => (
+                  <motion.div
+                    key={news.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: idx * 0.05 }}
+                    onClick={() => news.url && window.open(news.url, '_blank')}
+                    className={`mb-4 rounded-2xl border overflow-hidden hover:shadow-lg transition-all cursor-pointer ${isDark ? 'border-white/10 bg-white/5 hover:bg-white/10' : 'border-black/10 bg-white hover:bg-gray-50'}`}
+                  >
+                    <div className="flex gap-3 p-3">
+                      {/* News Image */}
+                      {news.imageUrl && (
+                        <div className="relative w-24 h-24 rounded-xl overflow-hidden flex-shrink-0">
+                          <img
+                            src={news.imageUrl}
+                            alt={news.title}
+                            className="w-full h-full object-cover"
+                            loading="lazy"
+                          />
+                          {news.type === 'breaking' && (
+                            <div className="absolute top-2 left-2 bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
+                              <Flame className="w-3 h-3" />
+                              LIVE
+                            </div>
+                          )}
+                          {news.type === 'hot' && (
+                            <div className="absolute top-2 left-2 bg-orange-500 text-white text-xs font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
+                              <Flame className="w-3 h-3" />
+                              HOT
+                            </div>
+                          )}
+                        </div>
+                      )}
+                      
+                      {/* News Content */}
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="text-xs font-medium text-orange-500">
+                            {getCategoryEmoji(news.category)} {news.category.toUpperCase()}
+                          </span>
+                          {news.confidence_score >= 90 && (
+                            <span className={`text-xs font-bold ${isDark ? 'text-green-400' : 'text-green-600'}`}>
+                              ⚡ Hot
+                            </span>
+                          )}
+                        </div>
+                        <h3 className="font-bold text-sm line-clamp-2 mb-1">
+                          {news.title}
+                        </h3>
+                        <div className={`flex items-center gap-2 text-xs ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                          <span>{news.source}</span>
+                          <span>•</span>
+                          <span>{formatTimeAgo(news.timestamp)}</span>
+                        </div>
+                        {news.trending_count && (
+                          <div className="flex items-center gap-1 mt-1">
+                            <TrendingUp className="w-3 h-3 text-green-500" />
+                            <span className="text-xs font-medium text-green-500">
+                              {news.trending_count >= 1000 
+                                ? `${(news.trending_count / 1000).toFixed(1)}K trending`
+                                : `${news.trending_count} trending`}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </motion.div>
+                ))}
+              </>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Bottom Action Bar */}
+      <div className={`fixed bottom-0 left-0 right-0 z-30 border-t backdrop-blur-xl ${isDark ? 'bg-black/80 border-white/10' : 'bg-white/80 border-black/10'}`}>
+        <div className="flex items-center justify-around h-16 max-w-2xl mx-auto px-4">
+          <button
+            onClick={() => { setActiveView('reels'); setOrbitExpanded(false); }}
+            className={`flex flex-col items-center gap-1 px-3 py-2 rounded-lg transition ${activeView === 'reels' && !orbitExpanded ? (isDark ? 'bg-white/20' : 'bg-black/10') : ''} ${isDark ? 'hover:bg-white/10' : 'hover:bg-black/5'}`}
+          >
+            <Film className="w-6 h-6" />
+            <span className="text-xs font-medium">Reels</span>
+          </button>
+          <button
+            onClick={() => { setActiveView('trending'); setOrbitExpanded(false); }}
+            className={`flex flex-col items-center gap-1 px-3 py-2 rounded-lg transition ${activeView === 'trending' && !orbitExpanded ? (isDark ? 'bg-white/20' : 'bg-black/10') : ''} ${isDark ? 'hover:bg-white/10' : 'hover:bg-black/5'}`}
+          >
+            <TrendingUp className="w-6 h-6" />
+            <span className="text-xs font-medium">Trending</span>
+          </button>
+          <button
+            onClick={() => { setOrbitExpanded(!orbitExpanded); setActiveView('feed'); }}
+            className={`flex flex-col items-center gap-1 px-3 py-2 rounded-lg transition ${orbitExpanded ? (isDark ? 'bg-white/20' : 'bg-black/10') : ''} ${isDark ? 'hover:bg-white/10' : 'hover:bg-black/5'}`}
+          >
+            <CircleDot className="w-6 h-6" />
+            <span className="text-xs font-medium">Orbits</span>
+          </button>
+          <button
+            onClick={() => setMessagesOpen(!messagesOpen)}
+            className={`flex flex-col items-center gap-1 px-3 py-2 rounded-lg transition ${messagesOpen ? (isDark ? 'bg-white/20' : 'bg-black/10') : ''} ${isDark ? 'hover:bg-white/10' : 'hover:bg-black/5'}`}
+          >
+            <MessageCircle className="w-6 h-6" />
+            <span className="text-xs font-medium">Messages</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Messages Drawer */}
+      <AnimatePresence>
+        {messagesOpen && (
+          <motion.div
+            initial={{ y: '100%' }}
+            animate={{ y: 0 }}
+            exit={{ y: '100%' }}
+            transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+            className={`fixed bottom-16 right-0 w-full md:w-96 h-[60vh] z-40 border-l border-t rounded-tl-3xl shadow-2xl backdrop-blur-xl ${isDark ? 'bg-gray-950/95 border-white/10' : 'bg-white/95 border-gray-200'}`}
+          >
+            <div className={`flex items-center justify-between p-4 border-b ${isDark ? 'border-white/10' : 'border-gray-200'}`}>
+              <h3 className={`text-lg font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>Messages</h3>
+              <button
+                onClick={() => setMessagesOpen(false)}
+                className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${isDark ? 'hover:bg-white/10 text-gray-300' : 'hover:bg-gray-100 text-gray-700'}`}
+              >
+                ✕
+              </button>
+            </div>
+            <div className="p-4 space-y-2 overflow-y-auto h-[calc(100%-4rem)]">
+              {[
+                { name: 'Alice', message: 'Hey, how are you?', time: '2m', unread: true, avatar: 'A', gradient: 'from-pink-500 to-rose-500' },
+                { name: 'Bob', message: 'See you tomorrow!', time: '5m', unread: true, avatar: 'B', gradient: 'from-blue-500 to-cyan-500' },
+                { name: 'Charlie', message: 'Thanks for the help!', time: '1h', unread: false, avatar: 'C', gradient: 'from-purple-500 to-indigo-500' },
+                { name: 'Diana', message: 'Meeting at 3pm?', time: '2h', unread: false, avatar: 'D', gradient: 'from-green-500 to-emerald-500' },
+                { name: 'Eve', message: 'Got the files, thanks', time: '3h', unread: false, avatar: 'E', gradient: 'from-orange-500 to-amber-500' }
+              ].map((contact, idx) => (
+                <div
+                  key={idx}
+                  onClick={() => router.push(`/messages/${contact.name.toLowerCase()}`)}
+                  className={`flex items-center gap-3 p-3 rounded-xl cursor-pointer transition-all ${
+                    isDark 
+                      ? 'hover:bg-white/10 active:bg-white/15' 
+                      : 'hover:bg-gray-100 active:bg-gray-200'
+                  } ${contact.unread ? (isDark ? 'bg-white/5' : 'bg-blue-50/50') : ''}`}
+                >
+                  <div className="relative">
+                    <div className={`w-12 h-12 rounded-full bg-gradient-to-br ${contact.gradient} flex items-center justify-center font-bold text-white shadow-lg`}>
+                      {contact.avatar}
+                    </div>
+                    {contact.unread && (
+                      <div className="absolute -top-1 -right-1 w-5 h-5 bg-blue-500 rounded-full border-2 border-gray-950 flex items-center justify-center">
+                        <span className="text-white text-xs font-bold">1</span>
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className={`font-semibold ${contact.unread ? 'font-bold' : ''} ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                      {contact.name}
+                    </div>
+                    <div className={`text-sm truncate ${
+                      contact.unread 
+                        ? (isDark ? 'text-gray-300 font-medium' : 'text-gray-700 font-medium')
+                        : (isDark ? 'text-gray-400' : 'text-gray-600')
+                    }`}>
+                      {contact.message}
+                    </div>
+                  </div>
+                  <div className={`text-xs shrink-0 ${
+                    contact.unread
+                      ? (isDark ? 'text-blue-400 font-semibold' : 'text-blue-600 font-semibold')
+                      : (isDark ? 'text-gray-500' : 'text-gray-500')
+                  }`}>
+                    {contact.time}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Original lineup section - only shown when orbit is expanded */}
+      {orbitExpanded && (
+        <section className="w-full max-w-5xl mx-auto px-6 pb-16">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h2 className="text-2xl font-extrabold">Current Halo lineup</h2>
+              <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>All halos you've joined glow here. Keep tabs or jump back in.</p>
+            </div>
+            {joined.length > 0 && (
+              <button
+                onClick={() => router.push('/home/nearby')}
+                className={`px-4 py-2 rounded-full text-sm border ${isDark ? 'border-white/20 hover:bg-white/10' : 'border-black/20 hover:bg-black/5'}`}
+              >
+                Discover more halos
+              </button>
+            )}
+          </div>
+
+          {joined.length === 0 ? (
+            <div className={`rounded-3xl border-2 border-dashed py-14 px-6 text-center ${isDark ? 'border-white/15 bg-white/5 text-gray-400' : 'border-black/15 bg-black/5 text-gray-600'}`}>
+              No halos joined yet. Spin over to Nearby and tap "Join" to populate this orbit.
+            </div>
+          ) : (
+            <div className="grid gap-6 md:grid-cols-2">
+              {joined.map(halo => (
+                <div key={halo.id} className={`rounded-3xl border p-6 transition ${isDark ? 'border-white/10 bg-white/5 hover:border-white/30' : 'border-black/10 bg-black/5 hover:border-black/30'}`}>
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <div className="text-sm uppercase tracking-wide opacity-60">{halo.type}</div>
+                      <h3 className="text-lg font-semibold">{halo.name}</h3>
+                    </div>
+                    <button
+                      onClick={() => router.push(`/home/nearby/chat?id=${halo.id}`)}
+                      className={`text-xs px-3 py-1 rounded-full border ${isDark ? 'border-white/15 hover:bg-white/10' : 'border-black/15 hover:bg-black/10'}`}
+                    >
+                      Open chat
+                    </button>
+                  </div>
+                  <div className="mt-4 space-y-2 text-sm">
+                    <div className="flex items-center gap-2 opacity-80"><span className="w-2 h-2 rounded-full bg-emerald-400" /> {new Date(halo.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', weekday: 'short' })} · {halo.time}</div>
+                    <div className="opacity-70"> {halo.location}</div>
+                    <div className="opacity-70">Hosted by {halo.host}</div>
+                  </div>
+                  {halo.description && (
+                    <p className="mt-4 text-sm opacity-70 leading-relaxed">{halo.description}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+    </main>
+  );
+}

@@ -1,0 +1,79 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --foreground-rgb: 68, 64, 60;
+  /* stone-700 */
+  --background-start-rgb: 13, 29, 37;
+  /* #0D1D25 */
+  --background-end-rgb: 182, 65, 15;
+  /* #B6410F */
+}
+
+html, body {
+  color: rgb(var(--foreground-rgb));
+  background: linear-gradient(to bottom, #0D1D25 0%, #104C64 20%, #C6C6D0 40%, #D59D80 60%, #C0754D 80%, #B6410F 100%) no-repeat fixed;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  font-family: 'Georgia Ref Regular', Georgia, 'Times New Roman', serif;
+}
+
+/* Ensure form controls and headings inherit the global font */
+h1, h2, h3, h4, h5, h6,
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+/* Custom Scrollbar for cozy feel */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d6d3d1;
+  /* stone-300 */
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a8a29e;
+  /* stone-400 */
+}
+
+/* Hide scrollbar for filter pills */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+
+@keyframes floatUp {
+  0% {
+    transform: translateY(0) rotate(0deg) scale(0.5);
+    opacity: 0;
+  }
+
+  10% {
+    opacity: 1;
+    transform: translateY(-40px) rotate(10deg) scale(1.2);
+  }
+
+  100% {
+    transform: translateY(-80vh) rotate(-10deg) scale(0.8);
+    opacity: 0;
+  }
+}
+
+.animate-float-up {
+  animation: floatUp 3s ease-out forwards;
+}

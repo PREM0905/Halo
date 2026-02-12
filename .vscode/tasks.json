@@ -1,0 +1,106 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Kill process on port 4001",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"$pids = (Get-NetTCPConnection -LocalPort 4001 -State Listen -ErrorAction SilentlyContinue).OwningProcess | Sort-Object -Unique; if (-not $pids) { Write-Host \"No listener found on port 4001\"; exit 0 }; Write-Host \"Killing PIDs on port 4001: $($pids -join ', ')\"; foreach ($pid in $pids) { Stop-Process -Id $pid -Force -ErrorAction SilentlyContinue }; Start-Sleep -Seconds 1; $still = (Get-NetTCPConnection -LocalPort 4001 -State Listen -ErrorAction SilentlyContinue); if ($still) { Write-Host \"Port 4001 is still in use\"; $still | Format-Table -AutoSize; exit 1 } else { Write-Host \"Port 4001 is now free\" }"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Kill port 4001 (v2)",
+			"type": "shell",
+			"command": "powershell -NoProfile -Command \"$pids = (Get-NetTCPConnection -LocalPort 4001 -State Listen -ErrorAction SilentlyContinue).OwningProcess | Sort-Object -Unique; if (-not $pids) { Write-Host 'No listener found on port 4001'; exit 0 }; Write-Host ('Killing PIDs on port 4001: ' + ($pids -join ', ')); foreach ($pid in $pids) { Stop-Process -Id $pid -Force -ErrorAction SilentlyContinue }; Start-Sleep -Seconds 1; $still = (Get-NetTCPConnection -LocalPort 4001 -State Listen -ErrorAction SilentlyContinue); if ($still) { Write-Host 'Port 4001 is still in use'; $still | Format-Table -AutoSize; exit 1 } else { Write-Host 'Port 4001 is now free' }\"",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Who uses port 4001",
+			"type": "shell",
+			"command": "powershell -NoProfile -Command \"$c = Get-NetTCPConnection -LocalPort 4001 -State Listen -ErrorAction SilentlyContinue; if (-not $c) { Write-Host 'No listener found on port 4001'; exit 0 }; $c | Select-Object -Property LocalAddress,LocalPort,OwningProcess | Format-Table -AutoSize; $pids = $c.OwningProcess | Sort-Object -Unique; foreach ($pid in $pids) { try { Get-Process -Id $pid | Select-Object Id,ProcessName,Path | Format-Table -AutoSize } catch { Write-Host ('Could not read process ' + $pid + ': ' + $_.Exception.Message) } }\"",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Kill port 4001 (direct)",
+			"type": "shell",
+			"command": "$pids = (Get-NetTCPConnection -LocalPort 4001 -State Listen -ErrorAction SilentlyContinue).OwningProcess | Sort-Object -Unique; if (-not $pids) { Write-Host 'No listener found on port 4001'; exit 0 }; Write-Host ('Killing PIDs on port 4001: ' + ($pids -join ', ')); foreach ($pid in $pids) { Stop-Process -Id $pid -Force -ErrorAction SilentlyContinue }; Start-Sleep -Seconds 1; $still = (Get-NetTCPConnection -LocalPort 4001 -State Listen -ErrorAction SilentlyContinue); if ($still) { Write-Host 'Port 4001 is still in use'; $still | Format-Table -AutoSize; exit 1 } else { Write-Host 'Port 4001 is now free' }",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Verify port 4001 free",
+			"type": "shell",
+			"command": "cmd /c \"netstat -ano | findstr \":4001\"\"",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Taskkill PID 26840",
+			"type": "shell",
+			"command": "cmd /c \"taskkill /PID 26840 /F\"",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Verify port 4001 free (2)",
+			"type": "shell",
+			"command": "cmd /c \"netstat -ano | findstr \":4001\"\"",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Verify port 4001 free (netstat)",
+			"type": "shell",
+			"command": "cmd /c \"netstat -ano | findstr \":4001\"\"",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Find who uses port 4002",
+			"type": "shell",
+			"command": "cmd /c \"netstat -ano | findstr \":4002\"\"",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Kill PID 8312 (port 4002)",
+			"type": "shell",
+			"command": "cmd /c \"taskkill /PID 8312 /F\"",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Find PID on 4002",
+			"type": "shell",
+			"command": "cmd /c \"netstat -ano | findstr \":4002\"\"",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Kill PID 17792 (4002)",
+			"type": "shell",
+			"command": "cmd /c \"taskkill /PID 17792 /F\"",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		}
+	]
+}
