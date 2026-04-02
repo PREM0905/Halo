@@ -22,7 +22,11 @@ export default function CurrentHaloPage() {
         <header className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-3">
             <button
+<<<<<<< HEAD
               onClick={() => router.push('/orbits')}
+=======
+              onClick={() => router.back()}
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
               className={`p-2 rounded-full border ${isDark ? 'border-white/20 hover:bg-white/10' : 'border-black/20 hover:bg-black/5'}`}
               aria-label="Back"
             >

@@ -1,9 +1,13 @@
 import { createClient } from '@supabase/supabase-js';
+<<<<<<< HEAD
 import type { Database } from './types/supabase';
+=======
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
+<<<<<<< HEAD
 if (!supabaseUrl || !supabaseAnonKey) {
   throw new Error('Missing Supabase environment variables. Please check your .env.local file.');
 }
@@ -35,3 +39,6 @@ export async function checkSupabaseConnection() {
 
 // Export types for use in components
 export type { Database } from './types/supabase';
+=======
+export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08

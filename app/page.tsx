@@ -68,7 +68,10 @@ function AuthSection() {
     const [isSignUp, setIsSignUp] = useState(true);
     const [formData, setFormData] = useState({ username: "", email: "" });
     const [loading, setLoading] = useState(false);
+<<<<<<< HEAD
     const [error, setError] = useState("");
+=======
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
 
     useEffect(() => {
         setMounted(true);
@@ -77,6 +80,7 @@ function AuthSection() {
     const handleAuth = async (e: React.FormEvent) => {
         e.preventDefault();
         setLoading(true);
+<<<<<<< HEAD
         setError("");
         
         try {
@@ -107,6 +111,24 @@ function AuthSection() {
         } catch (err: any) {
             console.error('Auth error:', err);
             setError(err.message || 'Authentication failed. Please try again.');
+=======
+        try {
+            const response = await fetch('/api/users/auth', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(formData)
+            });
+            if (response.ok) {
+                const data = await response.json();
+                localStorage.setItem('userId', data.user._id);
+                localStorage.setItem('username', data.user.username);
+                router.push('/home');
+            } else {
+                alert('Authentication failed.');
+            }
+        } catch (err) {
+            console.error(err);
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
         } finally {
             setLoading(false);
         }
@@ -189,6 +211,7 @@ function AuthSection() {
                                 <ArrowLeft className="w-5 h-5" />
                             </button>
                             <h3 className="text-2xl font-bold mb-6 mt-6">{isSignUp ? 'Join Halo' : 'Welcome Back'}</h3>
+<<<<<<< HEAD
                             
                             {error && (
                                 <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-xl text-red-600 text-sm">
@@ -234,6 +257,13 @@ function AuthSection() {
                             <p className="text-xs text-gray-500 mt-4 text-center">
                                 We'll send you a magic link to sign in without a password.
                             </p>
+=======
+                            <form onSubmit={handleAuth} className="space-y-4">
+                                <input type="text" placeholder="Username" className="w-full p-3 rounded-xl border dark:bg-gray-800" required />
+                                <input type="email" placeholder="Email" className="w-full p-3 rounded-xl border dark:bg-gray-800" required />
+                                <button className="w-full py-3 rounded-xl bg-orange-400 text-white">Submit</button>
+                            </form>
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
                         </motion.div>
                     </motion.div>
                 )}
@@ -262,8 +292,11 @@ function AuthSection() {
 export default function LandingPage() {
     // 1. All Hooks must be inside the component body
     const [mounted, setMounted] = useState(false);
+<<<<<<< HEAD
     const [onboardingStep, setOnboardingStep] = useState<'hero' | 'preview' | 'auth'>('hero');
     const [onboardingDone, setOnboardingDone] = useState(false);
+=======
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
     const containerRef = useRef<HTMLDivElement | null>(null);
     // const wheelIdleTimer = useRef<NodeJS.Timeout | null>(null);
     const mouseX = useMotionValue(0);
@@ -317,11 +350,14 @@ export default function LandingPage() {
 
     useEffect(() => {
         const handler = (e: KeyboardEvent) => {
+<<<<<<< HEAD
             // Block keyboard navigation during onboarding
             if (!onboardingDone) {
                 e.preventDefault();
                 return;
             }
+=======
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
             if (e.key === 'ArrowDown') { e.preventDefault(); setShowHints(false); goToIndex(currentIndex + 1); }
             else if (e.key === 'ArrowUp') { e.preventDefault(); setShowHints(false); goToIndex(currentIndex - 1); }
             else if (e.key === 'Home') { e.preventDefault(); setShowHints(false); goToIndex(0); }
@@ -329,6 +365,7 @@ export default function LandingPage() {
         };
         window.addEventListener('keydown', handler);
         return () => window.removeEventListener('keydown', handler);
+<<<<<<< HEAD
     }, [currentIndex, goToIndex, items.length, onboardingDone]);
 
     // ====== AUTOMATIC ONBOARDING FLOW ======
@@ -367,6 +404,9 @@ export default function LandingPage() {
             clearTimeout(timer2);
         };
     }, [items, positions, cursor]);
+=======
+    }, [currentIndex, goToIndex, items.length]);
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
 
     // Hash routing: on load and on hashchange, jump to section if key matches
     useEffect(() => {
@@ -424,6 +464,7 @@ export default function LandingPage() {
 
     return (
         <main ref={containerRef} className="min-h-screen h-screen bg-stone-950 text-white overflow-hidden relative">
+<<<<<<< HEAD
             {/* Block all interactions during onboarding */}
             {!onboardingDone && (
                 <div className="fixed inset-0 z-[200]" style={{ pointerEvents: 'auto' }} />
@@ -434,6 +475,13 @@ export default function LandingPage() {
             <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: (showHints && onboardingDone) ? 0.9 : 0, y: (showHints && onboardingDone) ? 0 : 10 }}
+=======
+            <div className="absolute top-4 right-4 z-50"><ThemeToggle /></div>
+            {/* On-screen navigation hints */}
+            <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: showHints ? 0.9 : 0, y: showHints ? 0 : 10 }}
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
                 transition={{ duration: 0.3 }}
                 className="pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 z-40 text-sm text-stone-100 bg-stone-900/70 border border-stone-700 rounded-full px-4 py-2 shadow-md"
             >
@@ -459,6 +507,10 @@ export default function LandingPage() {
                             return (
                                 <div 
                                     key={items[i].key} 
+<<<<<<< HEAD
+=======
+                                    id={items[i].key}
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
                                     className="absolute left-1/2 top-1/2" 
                                     style={{ 
                                         // 2. Using mounted check for hydration safety

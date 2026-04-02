@@ -5,7 +5,10 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useTheme } from '@/components/ThemeProvider';
 import { haloEvents } from '../data';
 import { Paperclip, Smile, Image as ImageIcon, BarChart3, ArrowLeft } from 'lucide-react';
+<<<<<<< HEAD
 import SuggestedUsers from '@/components/SuggestedUsers';
+=======
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
 
 const reactionOptions = ['🔥', '😍', '👏', '🤝', '🎉', '💡'];
 
@@ -133,7 +136,11 @@ export default function HaloChatPage() {
       <main className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <p className="text-lg font-semibold">Halo not found</p>
+<<<<<<< HEAD
           <button onClick={() => router.push('/orbits')} className="mt-4 px-4 py-2 rounded-xl border">Back to orbit</button>
+=======
+          <button onClick={() => router.push('/home/nearby')} className="mt-4 px-4 py-2 rounded-xl border">Back to orbit</button>
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
         </div>
       </main>
     );
@@ -197,12 +204,19 @@ export default function HaloChatPage() {
   };
 
   return (
+<<<<<<< HEAD
     <main className={`min-h-screen flex ${isDark ? 'bg-black text-white' : theme === 'light' ? 'bg-white text-black' : ''}`}>
       {/* Main Chat Area */}
       <div className="flex-1 flex flex-col">
         <header className="flex items-center justify-between px-6 py-4 border-b border-white/5">
         <div className="flex items-center gap-4">
           <button onClick={() => router.push('/orbits')} className="p-2 rounded-full border border-white/20">
+=======
+    <main className={`min-h-screen flex flex-col ${isDark ? 'bg-black text-white' : theme === 'light' ? 'bg-white text-black' : ''}`}>
+      <header className="flex items-center justify-between px-6 py-4 border-b border-white/5">
+        <div className="flex items-center gap-4">
+          <button onClick={() => router.push('/home/nearby')} className="p-2 rounded-full border border-white/20">
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
             <ArrowLeft size={18} />
           </button>
           <div>
@@ -399,6 +413,7 @@ export default function HaloChatPage() {
           )}
         </div>
       </footer>
+<<<<<<< HEAD
       </div>
 
       {/* Sidebar with Suggested Users */}
@@ -407,6 +422,8 @@ export default function HaloChatPage() {
           <SuggestedUsers circleId={haloId || undefined} />
         </div>
       </div>
+=======
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
     </main>
   );
 }

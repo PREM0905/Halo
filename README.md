@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 # 🌟 HALO (NowCircles)
+=======
+# HALO (NowCircles)
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
 
 **Live in the Now.**  
 HALO is a hyper-local, ephemeral social experience designed to connect you with the vibe of your immediate surroundings. No history, no pressure—just the raw energy of the moment.
@@ -6,6 +10,7 @@ HALO is a hyper-local, ephemeral social experience designed to connect you with 
 ![HALO Banner](public/halo_banner.png) 
 *(Note: You might want to add a banner image to `public/` later)*
 
+<<<<<<< HEAD
 ---
 
 ## 🎯 Project Information
@@ -15,6 +20,8 @@ HALO is a hyper-local, ephemeral social experience designed to connect you with 
 - **Local Dev Port:** `3002`
 - **Status:** ✅ Supabase Integration Complete
 
+=======
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
 ## 🌟 Features
 
 ### 👻 Ghost Mode
@@ -30,6 +37,7 @@ Instant polls and reactions allow you to feel the room's energy in real-time. Wh
 
 Built with a focus on performance, aesthetics, and real-time interaction.
 
+<<<<<<< HEAD
 -   **Framework:** [Next.js 16](https://nextjs.org/) (App Router)
 -   **Styling:** [Tailwind CSS](https://tailwindcss.com/)
 -   **Animations:** [Framer Motion](https://www.framer.com/motion/)
@@ -38,6 +46,13 @@ Built with a focus on performance, aesthetics, and real-time interaction.
 -   **Icons:** [Lucide React](https://lucide.dev/)
 -   **3D Graphics:** [Three.js](https://threejs.org/)
 -   **TypeScript:** Full type safety
+=======
+-   **Framework:** [Next.js 15](https://nextjs.org/) (App Router)
+-   **Styling:** [Tailwind CSS](https://tailwindcss.com/)
+-   **Animations:** [Framer Motion](https://www.framer.com/motion/)
+-   **Backend/Database:** [Supabase](https://supabase.com/) & [Mongoose](https://mongoosejs.com/)
+-   **Icons:** [Lucide React](https://lucide.dev/)
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
 
 ## 🚀 Getting Started
 
@@ -47,6 +62,7 @@ Follow these steps to get HALO running locally on your machine.
 
 -   Node.js (v18 or higher)
 -   npm or yarn
+<<<<<<< HEAD
 -   Supabase account (free tier works!)
 
 ### Quick Start
@@ -55,11 +71,21 @@ Follow these steps to get HALO running locally on your machine.
     ```bash
     git clone https://github.com/PREM0905/Halo.git
     cd "halo new"
+=======
+
+### Installation
+
+1.  **Clone the repository:**
+    ```bash
+   [ git clone https://github.com/PREM0905/Halo.
+    cd HALO -main
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
     ```
 
 2.  **Install dependencies:**
     ```bash
     npm install
+<<<<<<< HEAD
     ```
 
 3.  **Environment Setup:**
@@ -84,10 +110,26 @@ Follow these steps to get HALO running locally on your machine.
     ```
 
 6.  **Run the development server:**
+=======
+    # or
+    yarn install
+    ```
+
+3.  **Environment Setup:**
+    Create a `.env.local` file in the root directory and add your environment variables (Supabase keys, MongoDB URI, etc.):
+    ```env
+    NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+    NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+    MONGODB_URI=your_mongodb_uri
+    ```
+
+4.  **Run the development server:**
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
     ```bash
     npm run dev
     ```
 
+<<<<<<< HEAD
 7.  **Open the app:**
     Navigate to [http://localhost:3002](http://localhost:3002) in your browser.
 
@@ -188,6 +230,10 @@ Start the dev server and visit:
 ```
 http://localhost:3002/api/test-connection
 ```
+=======
+5.  **Open the app:**
+    Navigate to [http://localhost:3000](http://localhost:3000) in your browser.
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
 
 ## 🤝 Contributing
 
@@ -199,6 +245,7 @@ We welcome vibes of all kinds! If you have ideas for new features or improvement
 4.  Push to the branch.
 5.  Open a Pull Request.
 
+<<<<<<< HEAD
 ## 🐛 Troubleshooting
 
 ### "Cannot connect to Supabase"
@@ -216,12 +263,15 @@ We welcome vibes of all kinds! If you have ideas for new features or improvement
 
 See **[database/SETUP_INSTRUCTIONS.md](database/SETUP_INSTRUCTIONS.md)** for more help.
 
+=======
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
 ## 📄 License
 
 This project is licensed under the MIT License - see the LICENSE file for details.
 
 ---
 
+<<<<<<< HEAD
 ## 🎉 What's New
 
 ### ✨ Supabase Integration Complete!
@@ -242,3 +292,6 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 
 *Built with ❤️ for the Hackathon.*  
 *Powered by Supabase 🚀*
+=======
+*Built with ❤️ for the Hackathon.*
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08

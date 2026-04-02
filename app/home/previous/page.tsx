@@ -33,6 +33,7 @@ export default function PreviousHaloPage() {
     [filter, items]
   );
 
+<<<<<<< HEAD
   const isDark = theme === 'dark';
 
   return (
@@ -88,6 +89,36 @@ export default function PreviousHaloPage() {
 
         {filtered.length === 0 ? (
           <div className={`text-center py-16 rounded-3xl border-2 border-dashed ${isDark ? 'bg-gray-900/40 border-gray-800 text-gray-400' : 'bg-white/20 border-white/60 text-white/80'}`}>
+=======
+  return (
+    <main className={`min-h-screen font-sans ${theme === 'dark' ? 'bg-black text-white' : theme === 'light' ? 'bg-white text-black' : ''}`}>
+      <div className="max-w-5xl mx-auto px-6 py-12">
+        <header className="mb-6 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => router.push('/home')}
+              aria-label="Back"
+              className={`p-2 rounded-xl border ${theme === 'dark' ? 'bg-gray-900 border-gray-700' : 'bg-white border-gray-300'}`}
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </button>
+            <h1 className="text-3xl md:text-4xl font-extrabold">Previous Halos</h1>
+          </div>
+          <select
+            value={filter}
+            onChange={e => setFilter(e.target.value as any)}
+            className={`px-3 py-2 rounded-xl border text-sm ${theme === 'dark' ? 'bg-gray-900 border-gray-700' : 'bg-white border-gray-300'}`}
+          >
+            <option>All</option>
+            <option>Food</option>
+            <option>Tech</option>
+            <option>Non-Tech</option>
+          </select>
+        </header>
+
+        {filtered.length === 0 ? (
+          <div className={`text-center py-16 rounded-3xl border-2 border-dashed ${theme === 'dark' ? 'bg-gray-900/40 border-gray-800 text-gray-400' : 'bg-gray-50 border-gray-200 text-gray-500'}`}>
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
             No previous halos match the filter.
           </div>
         ) : (
@@ -95,17 +126,27 @@ export default function PreviousHaloPage() {
             <div className="flex gap-6 pb-2">
               {filtered.map(h => (
                 <div key={h.id} className="flex flex-col items-center min-w-[110px]">
+<<<<<<< HEAD
                   {/* Outer ring */}
                   <div className={`w-20 h-20 rounded-full p-[3px] ${isDark ? 'bg-gradient-to-tr from-gray-600 to-gray-400' : 'bg-[#F2B8A2]'}`}>
                     {/* Inner circle */}
                     <div className={`w-full h-full rounded-full flex items-center justify-center border-2 ${isDark ? 'bg-black border-white/40' : 'bg-[#F2B8A2] border-white'}`}>
                       <span className={`text-xs font-bold ${isDark ? 'text-gray-300' : 'text-white'}`}>{h.type}</span>
+=======
+                  <div className={`w-20 h-20 rounded-full p-[3px] ${theme === 'dark' ? 'bg-gradient-to-tr from-gray-600 to-gray-400' : 'bg-gradient-to-tr from-gray-300 to-gray-100'}`}>
+                    <div className={`w-full h-full rounded-full flex items-center justify-center ${theme === 'dark' ? 'bg-black' : 'bg-white'}`}>
+                      <span className={`text-xs font-bold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>{h.type}</span>
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
                     </div>
                   </div>
                   <div className="mt-2 text-center">
                     <div className="text-sm font-bold opacity-80 max-w-[110px] truncate">{h.name}</div>
                     {h.joinedAt && (
+<<<<<<< HEAD
                       <div className={`text-xs opacity-60 ${isDark ? 'text-gray-400' : 'text-white/80'}`}>{new Date(h.joinedAt).toLocaleDateString()}</div>
+=======
+                      <div className={`text-xs opacity-60 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>{new Date(h.joinedAt).toLocaleDateString()}</div>
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
                     )}
                   </div>
                 </div>
@@ -120,8 +161,12 @@ export default function PreviousHaloPage() {
           <Globe3D theme={theme} items={filtered} />
         </div>
       </div>
+<<<<<<< HEAD
       </main>
     </div>
+=======
+    </main>
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
   );
 }
 

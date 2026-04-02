@@ -70,6 +70,7 @@ export default function NearbyPage() {
 
   if (!mounted) return null;
 
+<<<<<<< HEAD
   const isDark = theme === 'dark';
 
   return (
@@ -105,6 +106,16 @@ export default function NearbyPage() {
             onClick={() => router.push('/orbits')}
             aria-label="Back"
             className={`p-2 rounded-full border shadow ${isDark ? 'bg-gray-900 border-gray-700 text-gray-200' : 'bg-white/25 backdrop-blur-xl border-black/10 text-[#1a1a1a]'}`}
+=======
+  return (
+    <main className={`min-h-screen flex flex-col items-center gap-6 py-12 font-sans ${theme === 'dark' ? 'bg-black text-white' : theme === 'light' ? 'bg-white text-black' : ''}`}>
+      <header className="relative w-full grid grid-cols-[auto_1fr_auto] items-center px-6">
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => router.push('/home')}
+            aria-label="Back"
+            className={`p-2 rounded-xl border ${theme === 'dark' ? 'bg-gray-900 border-gray-700' : 'bg-white border-gray-300'}`}
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
@@ -115,7 +126,11 @@ export default function NearbyPage() {
           <select
             value={filter}
             onChange={e => setFilter(e.target.value as any)}
+<<<<<<< HEAD
             className={`px-3 py-2 rounded-xl border text-sm ${isDark ? 'bg-gray-900 border-gray-700 text-gray-100' : 'bg-white/80 backdrop-blur border-black/10 text-[#1a1a1a]'}`}
+=======
+            className={`px-3 py-2 rounded-xl border text-sm ${theme === 'dark' ? 'bg-gray-900 border-gray-700' : 'bg-white border-gray-300'}`}
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
           >
             <option>All</option>
             <option>Food</option>
@@ -124,7 +139,11 @@ export default function NearbyPage() {
           </select>
           <button
             onClick={() => setShowModal(true)}
+<<<<<<< HEAD
             className={`px-4 py-2 rounded-full font-bold shadow ${isDark ? 'bg-white text-black' : 'bg-[#F2B8A2] text-white border border-white/70 shadow-[0_10px_40px_rgba(0,0,0,0.2)]'}`}
+=======
+            className={`px-4 py-2 rounded-full font-bold shadow ${theme === 'dark' ? 'bg-white text-black' : 'bg-black text-white'}`}
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
           >
             New Halo
           </button>
@@ -144,6 +163,7 @@ export default function NearbyPage() {
         <div className="w-full max-w-5xl flex flex-col">
           <div className="flex-1 w-full flex items-center justify-center">
             <div ref={orbitRef} className="relative" style={{ width: ringSize, height: ringSize }}>
+<<<<<<< HEAD
               {/* Glow + rings */}
               <div
                 className={`absolute inset-0 rounded-full blur-[120px] ${isDark ? 'bg-white/5' : 'bg-white/25'}`}
@@ -183,6 +203,39 @@ export default function NearbyPage() {
                   );
                 })}
               </div>
+=======
+        {/* Glow + rings */}
+        <div className={`absolute inset-0 rounded-full ${theme === 'dark' ? 'bg-white/5' : theme === 'light' ? 'bg-black/5' : 'bg-orange-100'} blur-[120px]`} />
+        <div className={`absolute inset-8 rounded-full ${theme === 'dark' ? 'ring-2 ring-white/10' : theme === 'light' ? 'ring-2 ring-black/10' : 'ring-2 ring-orange-200'}`} />
+        <div className={`absolute inset-24 rounded-full ${theme === 'dark' ? 'ring-2 ring-white/10' : theme === 'light' ? 'ring-2 ring-black/10' : 'ring-2 ring-orange-200'}`} />
+        <div className={`absolute inset-40 rounded-full ${theme === 'dark' ? 'ring-2 ring-white/10' : theme === 'light' ? 'ring-2 ring-black/10' : 'ring-2 ring-orange-200'}`} />
+
+        {/* Absolute center anchor; children use polar transforms only */}
+        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+          {filtered.map(h => {
+            const angleRad = (h.angleDeg - 90) * (Math.PI / 180); // 0° at top
+            const radiusPx = h.radiusPct * maxR;
+            return (
+              <div
+                key={h.id}
+                className="absolute left-0 top-0"
+                style={{ transform: `rotate(${angleRad}rad) translateX(${radiusPx}px)` }}
+              >
+                <motion.button
+                  layout={false}
+                  className={`absolute -translate-x-1/2 -translate-y-1/2 w-20 h-20 rounded-full border text-xs md:text-sm font-bold flex items-center justify-center text-center px-1 transition-shadow duration-150 hover:shadow-2xl ${theme === 'dark' ? 'bg-white text-black border-white/20 shadow-white/10' : 'bg-black text-white border-black/20 shadow-black/10'}`}
+                  onClick={() => setActive(h)}
+                  style={{ boxShadow: '0 6px 20px rgba(0,0,0,0.15)', transformOrigin: 'center', willChange: 'transform' }}
+                >
+                  <span style={{ display: 'inline-block', transform: `rotate(${-angleRad}rad)` }}>
+                    {h.name}
+                  </span>
+                </motion.button>
+              </div>
+            );
+          })}
+        </div>
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
             </div>
           </div>
         </div>
@@ -214,7 +267,11 @@ export default function NearbyPage() {
 
       {toast.visible && (
         <div className="fixed bottom-6 right-6 z-50">
+<<<<<<< HEAD
           <div className={`rounded-2xl px-5 py-4 shadow-lg border ${isDark ? 'bg-white text-black border-white/20' : 'bg-[#F2B8A2] text-white border-white/60'}`}>
+=======
+          <div className={`rounded-2xl px-5 py-4 shadow-lg border ${theme === 'dark' ? 'bg-white text-black border-white/20' : 'bg-black text-white border-black/20'}`}>
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
             <div className="font-semibold text-sm">Halo joined successfully</div>
             {toast.name && <div className="text-xs opacity-70 mt-0.5">{toast.name}</div>}
             <div className="mt-3 flex gap-2">
@@ -224,7 +281,11 @@ export default function NearbyPage() {
                     router.push(`/home/nearby/chat?id=${toast.id}`);
                     setToast(prev => ({ ...prev, visible: false }));
                   }}
+<<<<<<< HEAD
                   className={`px-3 py-1 rounded-full text-xs font-semibold border ${isDark ? 'border-black/20 hover:bg-black/10' : 'border-white/80 hover:bg-white/10'}`}
+=======
+                  className={`px-3 py-1 rounded-full text-xs font-semibold border ${theme === 'dark' ? 'border-black/20 hover:bg-black/10' : 'border-white/20 hover:bg-white/10'}`}
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
                 >
                   Open chat
                 </button>
@@ -234,7 +295,11 @@ export default function NearbyPage() {
                   router.push('/home/current');
                   setToast(prev => ({ ...prev, visible: false }));
                 }}
+<<<<<<< HEAD
                 className={`px-3 py-1 rounded-full text-xs font-semibold border ${isDark ? 'border-black/20 hover:bg-black/10' : 'border-white/80 hover:bg-white/10'}`}
+=======
+                className={`px-3 py-1 rounded-full text-xs font-semibold border ${theme === 'dark' ? 'border-black/20 hover:bg-black/10' : 'border-white/20 hover:bg-white/10'}`}
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
               >
                 Go to current halo
               </button>
@@ -274,7 +339,10 @@ export default function NearbyPage() {
         />
       )}
     </main>
+<<<<<<< HEAD
     </div>
+=======
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
   );
 }
 

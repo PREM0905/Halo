@@ -60,6 +60,7 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
         let { data: user } = await supabase.from('users').select('id, username, avatar').eq('email', demoEmail).single();
 
         if (!user) {
+<<<<<<< HEAD
             // Create user if missing - ONLY include fields that exist in DB schema
             const { data: newUser } = await supabase.from('users').insert({
                 email: demoEmail,
@@ -67,6 +68,13 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
                 avatar: 'https://api.dicebear.com/7.x/notionists/svg?seed=CozyExplorer',
                 created_at: new Date().toISOString(),
                 updated_at: new Date().toISOString()
+=======
+            // Create user if missing
+            const { data: newUser } = await supabase.from('users').insert({
+                email: demoEmail,
+                username: 'CozyExplorer',
+                avatar: 'https://api.dicebear.com/7.x/notionists/svg?seed=CozyExplorer'
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
             }).select().single();
             user = newUser;
         }

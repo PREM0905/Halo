@@ -8,7 +8,10 @@ import Image from 'next/image';
 import { useParams } from 'next/navigation';
 import { useTheme } from '@/components/ThemeProvider';
 import ThemeToggle from '@/components/ThemeToggle';
+<<<<<<< HEAD
 import SuggestedUsers from '@/components/SuggestedUsers';
+=======
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
 // Ensure you have this component or remove it if testing without it
 import ImagePreviewModal from '@/components/ImagePreviewModal'; 
 
@@ -250,6 +253,7 @@ export default function ChatPage() {
     const isMidnight = backgroundTheme.includes('orange-900');
 
     return (
+<<<<<<< HEAD
         <div className={`flex h-screen transition-colors duration-1000 font-sans ${theme === 'dark' ? 'bg-black text-white' : theme === 'light' ? 'bg-white text-black' : backgroundTheme}`}>
             {/* Main Chat Area */}
             <div className="flex-1 flex flex-col">
@@ -259,6 +263,15 @@ export default function ChatPage() {
                     theme === 'light' ? 'bg-gray-50/80 border-gray-200 text-black' : 
                     isMidnight ? 'bg-orange-900/80 border-orange-800 text-orange-50' : 'bg-gradient-to-r from-pink-100/80 to-orange-100/80 border-pink-200 text-orange-700'
                 }`}>
+=======
+        <div className={`flex flex-col h-screen transition-colors duration-1000 font-sans ${theme === 'dark' ? 'bg-black text-white' : theme === 'light' ? 'bg-white text-black' : backgroundTheme}`}>
+            {/* Header */}
+            <header className={`px-4 py-3 backdrop-blur-xl shadow-sm sticky top-0 z-10 flex items-center justify-between border-b ${
+                theme === 'dark' ? 'bg-gray-900/80 border-gray-800 text-white' : 
+                theme === 'light' ? 'bg-gray-50/80 border-gray-200 text-black' : 
+                isMidnight ? 'bg-orange-900/80 border-orange-800 text-orange-50' : 'bg-gradient-to-r from-pink-100/80 to-orange-100/80 border-pink-200 text-orange-700'
+            }`}>
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
                 <div className="flex items-center gap-3">
                     <Link href="/home" className={`p-2 -ml-2 rounded-full transition-colors ${theme === 'dark' ? 'hover:bg-gray-800' : theme === 'light' ? 'hover:bg-gray-200' : 'hover:bg-orange-200/50'}`}>
                         <ArrowLeft className={`w-6 h-6 ${
@@ -513,6 +526,7 @@ export default function ChatPage() {
                 })}
                 </div>
                 <div ref={messagesEndRef} />
+<<<<<<< HEAD
                 </div>
 
                 {/* Input Area & Hype Menu */}
@@ -521,6 +535,16 @@ export default function ChatPage() {
                     theme === 'light' ? 'bg-gray-100' : 
                     isMidnight ? 'bg-orange-900' : 'bg-gradient-to-r from-pink-100 to-orange-100'
                 }`}>
+=======
+            </div>
+
+            {/* Input Area & Hype Menu */}
+            <div className={`p-3 pb-6 relative ${
+                theme === 'dark' ? 'bg-gray-900' : 
+                theme === 'light' ? 'bg-gray-100' : 
+                isMidnight ? 'bg-orange-900' : 'bg-gradient-to-r from-pink-100 to-orange-100'
+            }`}>
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
                 
                  {/* Hype Menu Popover */}
                  <div className={`absolute bottom-full left-4 mb-4 p-2 rounded-[2rem] shadow-xl border animate-in slide-in-from-bottom-2 z-40 flex gap-2 ${
@@ -555,7 +579,11 @@ export default function ChatPage() {
                                 theme === 'dark' ? 'bg-white text-black hover:bg-gray-100' : 
                                 theme === 'light' ? 'bg-black text-white hover:bg-gray-900' : 
                                 'bg-gradient-to-r from-pink-400 to-orange-400 hover:from-pink-500 hover:to-orange-500 text-white'
+<<<<<<< HEAD
                             }`} onClick={() => handleSendMessage(null, 'vibe_card', { bgGradient: 'bg-gradient-to-r from-pink-300 to-rose-300' })}>Send Vibe Card</button>
+=======
+                            }`} onClick={() => handleSendMessage(null, 'vibe_card', { bgGradient: selectedGradient })}>Send Vibe Card</button>
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
                             <button className={`px-6 py-3 rounded-2xl font-bold transition-colors flex items-center gap-2 ${
                                 theme === 'dark' ? 'bg-gray-800 hover:bg-gray-700 text-white' : 
                                 theme === 'light' ? 'bg-gray-200 hover:bg-gray-300 text-black' : 
@@ -740,6 +768,7 @@ export default function ChatPage() {
                     </button>
                 </div>
             </div>
+<<<<<<< HEAD
             </div>
 
             {/* Sidebar with Suggested Users */}
@@ -752,6 +781,8 @@ export default function ChatPage() {
                     <SuggestedUsers circleId={id} />
                 </div>
             </div>
+=======
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
 
             {/* Smart Stamp Modal (If you have it) */}
             {isImageModalOpen && ImagePreviewModal && (

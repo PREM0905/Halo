@@ -5,15 +5,28 @@
 :root {
   --foreground-rgb: 68, 64, 60;
   /* stone-700 */
+<<<<<<< HEAD
   --background-start-rgb: 13, 29, 37;
   /* #0D1D25 */
   --background-end-rgb: 182, 65, 15;
   /* #B6410F */
+=======
+  --background-start-rgb: 250, 250, 249;
+  /* stone-50 */
+  --background-end-rgb: 255, 247, 237;
+  /* orange-50 */
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
 }
 
 html, body {
   color: rgb(var(--foreground-rgb));
+<<<<<<< HEAD
   background: linear-gradient(to bottom, #0D1D25 0%, #104C64 20%, #C6C6D0 40%, #D59D80 60%, #C0754D 80%, #B6410F 100%) no-repeat fixed;
+=======
+  background: linear-gradient(to bottom,
+      rgb(var(--background-start-rgb)),
+      rgb(var(--background-end-rgb))) no-repeat fixed;
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
   min-height: 100vh;
   margin: 0;
   padding: 0;
@@ -46,6 +59,7 @@ button, input, select, textarea {
   /* stone-400 */
 }
 
+<<<<<<< HEAD
 /* Hide scrollbar for filter pills */
 .scrollbar-hide {
   -ms-overflow-style: none;
@@ -57,6 +71,8 @@ button, input, select, textarea {
 }
 
 
+=======
+>>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
 @keyframes floatUp {
   0% {
     transform: translateY(0) rotate(0deg) scale(0.5);
