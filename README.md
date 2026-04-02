@@ -7,8 +7,6 @@ HALO is a hyper-local, ephemeral social experience designed to connect you with 
 
 ## 🎯 Project Information
 
-- **Project ID:** `zndeldrivkvugliqduvz`
-- **Supabase URL:** `https://zndeldrivkvugliqduvz.supabase.co`
 - **Local Dev Port:** `3002`
 - **Status:** ✅ Supabase Integration Complete
 
@@ -37,7 +35,7 @@ Instant polls and reactions allow you to feel the room's energy in real-time.
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/PREM0905/HALO_NEW.git
+   git clone https://github.com/PREM0905/Halo.git
    cd "halo new"
    ```
 
@@ -48,8 +46,8 @@ Instant polls and reactions allow you to feel the room's energy in real-time.
 
 3. **Environment Setup** — create `.env.local`:
    ```env
-   NEXT_PUBLIC_SUPABASE_URL=https://zndeldrivkvugliqduvz.supabase.co
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=your_anon_key
+   NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
    ```
 
 4. **Setup Supabase Database:**
