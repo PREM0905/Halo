@@ -58,7 +58,6 @@ export async function POST(request: NextRequest) {
         let { data: user } = await supabase.from('users').select('id').eq('email', demoEmail).single();
 
         if (!user) {
-<<<<<<< HEAD
             // Create user - ONLY include fields that exist in DB schema
             const { data: newUser, error: createError } = await supabase.from('users').insert({
                 email: demoEmail,
@@ -66,13 +65,6 @@ export async function POST(request: NextRequest) {
                 avatar: 'https://api.dicebear.com/7.x/notionists/svg?seed=CozyExplorer',
                 created_at: new Date().toISOString(),
                 updated_at: new Date().toISOString()
-=======
-            // Create user
-            const { data: newUser, error: createError } = await supabase.from('users').insert({
-                email: demoEmail,
-                username: 'CozyExplorer',
-                avatar: 'https://api.dicebear.com/7.x/notionists/svg?seed=CozyExplorer'
->>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
             }).select().single();
 
             if (createError) throw createError;

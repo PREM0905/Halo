@@ -199,11 +199,7 @@ export default function CollegeWorkplacePage() {
         <header className="flex items-center justify-between px-6 py-4">
           <div className="flex items-center gap-3">
             <button
-<<<<<<< HEAD
               onClick={() => router.push('/orbits')}
-=======
-              onClick={() => router.push('/home')}
->>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
               aria-label="Back"
               className={`p-2 rounded-xl border ${theme === 'dark' ? 'bg-gray-900 border-gray-700' : 'bg-white border-gray-300'}`}
             >

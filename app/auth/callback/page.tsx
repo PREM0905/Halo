@@ -25,63 +25,54 @@ export default function AuthCallbackPage() {
         }
 
         if (data.session) {
-          // User is authenticated - the trigger function will handle user creation
-          console.log('[AUTH SUCCESS] User authenticated:', data.session.user.email);
-          
-          // Verify user profile was created by trigger
+          const authUser = data.session.user;
+          console.log('[AUTH] User authenticated:', authUser.email);
+
+          // Check if trigger already created the user row
           const { data: profile, error: profileError } = await supabase
             .from('users')
             .select('id, username, email')
-            .eq('auth_id', data.session.user.id)
+            .eq('auth_id', authUser.id)
             .maybeSingle();
-          
+
           if (profileError) {
-            console.error('[PROFILE ERROR] Failed to fetch user profile:', profileError);
+            console.error('[PROFILE ERROR]', profileError);
             setStatus('error');
             setMessage(`Profile fetch error: ${profileError.message}`);
             return;
           }
-          
+
           if (!profile) {
-            console.log('[BYPASS] Trigger failed, creating user manually...');
-            
-            // BYPASS: Manually create user with only basic fields
-            const username = data.session.user.user_metadata?.username || 
-                           data.session.user.email?.split('@')[0] || 
-                           'user_' + Date.now();
-            
-            const { data: newProfile, error: createError } = await supabase
+            // Trigger didn't fire — create user manually with ONLY real DB columns
+            const username =
+              authUser.user_metadata?.username ||
+              authUser.email?.split('@')[0] ||
+              'user_' + Date.now();
+
+            const { error: createError } = await supabase
               .from('users')
               .insert({
-                id: data.session.user.id,
-                auth_id: data.session.user.id,
-                username: username,
-                email: data.session.user.email,
-                avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${username}`,
+                // id is gen_random_uuid() by default — do NOT pass auth uid here
+                auth_id: authUser.id,
+                username,
+                email: authUser.email,
+                avatar: `https://i.pravatar.cc/150?u=${authUser.id}`,
                 created_at: new Date().toISOString(),
-                updated_at: new Date().toISOString()
-              })
-              .select('id, username, email')
-              .single();
-            
+                updated_at: new Date().toISOString(),
+              });
+
             if (createError) {
-              console.error('[BYPASS ERROR] Manual user creation failed:', createError);
+              console.error('[CREATE ERROR]', createError);
               setStatus('error');
               setMessage(`Failed to create profile: ${createError.message}`);
               return;
             }
-            
-            console.log('[BYPASS SUCCESS] User created manually:', newProfile);
+            console.log('[AUTH] User row created manually for:', username);
           }
-          
-          console.log('[AUTH SUCCESS] User profile verified:', profile);
+
           setStatus('success');
           setMessage('Successfully signed in! Redirecting...');
-          
-          // Redirect to home after a short delay
-          setTimeout(() => {
-            router.push('/home');
-          }, 2000);
+          setTimeout(() => router.push('/home'), 2000);
         } else {
           setStatus('error');
           setMessage('No session found. Please try signing in again.');

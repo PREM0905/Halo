@@ -41,7 +41,6 @@ export async function POST(request: NextRequest) {
         // For Hackathon, we just update the Demo User (CozyExplorer).
         const demoEmail = 'demo@nowcircles.com';
 
-<<<<<<< HEAD
         // Fetch user ID
         const { data: user } = await supabase.from('users').select('id').eq('email', demoEmail).single();
 
@@ -57,16 +56,6 @@ export async function POST(request: NextRequest) {
                 mood: 'nostalgic',
                 is_public: true
             });
-=======
-        // Fetch current scrapbook
-        const { data: user } = await supabase.from('users').select('id, scrapbook').eq('email', demoEmail).single();
-
-        if (user) {
-            const newScrapbook = [...(user.scrapbook || []), entry];
-
-            // Update User
-            await supabase.from('users').update({ scrapbook: newScrapbook }).eq('id', user.id);
->>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
         }
 
         // 5. Archive Circle

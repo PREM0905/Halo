@@ -26,7 +26,6 @@ const config: Config = {
             fontFamily: {
                 sans: ['var(--font-nunito)', 'sans-serif'],
             },
-<<<<<<< HEAD
             animation: {
                 'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
                 'fade-in': 'fadeIn 0.5s ease-in-out',
@@ -37,8 +36,6 @@ const config: Config = {
                     '100%': { opacity: '1', transform: 'translateY(0)' },
                 },
             },
-=======
->>>>>>> 0714459dba7b218f709955f6fa86205c74f89b08
         },
     },
     plugins: [],

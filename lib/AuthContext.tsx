@@ -34,27 +34,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const initAuth = async () => {
       try {
-        // Check for dev test user first
-        const testUserId = localStorage.getItem('userId');
-        const testUsername = localStorage.getItem('username');
-        const testEmail = localStorage.getItem('email');
-        const testAvatar = localStorage.getItem('avatar');
-        
-        if (testUserId && testUsername && testEmail) {
-          setUser({
-            id: testUserId,
-            username: testUsername,
-            email: testEmail,
-            avatar: testAvatar || undefined,
-            bio: '🧪 Test user for development',
-            isVerified: true
-          });
-          setIsLoading(false);
-          return;
-        }
-        
         const { data: { session } } = await supabase.auth.getSession();
-        
         if (session?.user) {
           await loadUserProfile(session.user);
         }
@@ -82,39 +62,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const loadUserProfile = async (supabaseUser: SupabaseUser) => {
     try {
-      // Try to find user by auth_id first, then by id
-      let { data, error } = await supabase
+      // Always query by auth_id — users.id is NOT the Supabase auth uid
+      const { data, error } = await supabase
         .from('users')
-        .select('*')
+        .select('id, username, email, avatar, bio')
         .eq('auth_id', supabaseUser.id)
         .maybeSingle();
-      
-      if (!data) {
-        // Fallback: try by id
-        const result = await supabase
-          .from('users')
-          .select('*')
-          .eq('id', supabaseUser.id)
-          .maybeSingle();
-        data = result.data;
-        error = result.error;
-      }
 
-      if (error && error.code !== 'PGRST116') { // PGRST116 = no rows returned
+      if (error) {
         console.error('Error loading user profile:', error);
         return;
       }
 
-      const userProfile: User = {
-        id: supabaseUser.id,
+      setUser({
+        id: data?.id || supabaseUser.id,
         email: supabaseUser.email || '',
         username: data?.username || supabaseUser.user_metadata?.username || supabaseUser.email?.split('@')[0] || '',
         avatar: data?.avatar || supabaseUser.user_metadata?.avatar_url,
         bio: data?.bio,
-        isVerified: supabaseUser.email_confirmed_at != null
-      };
-
-      setUser(userProfile);
+        isVerified: supabaseUser.email_confirmed_at != null,
+      });
     } catch (error) {
       console.error('Error loading user profile:', error);
     }
@@ -179,17 +146,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const updateUser = async (data: Partial<User>) => {
     if (!user) return { success: false, error: 'Not authenticated' };
-    
+
+    // Whitelist only columns that exist in the DB
+    const payload: Record<string, any> = {};
+    if (data.username !== undefined) payload.username = data.username;
+    if (data.avatar !== undefined) payload.avatar = data.avatar;
+    if (data.bio !== undefined) payload.bio = data.bio;
+    payload.updated_at = new Date().toISOString();
+
     try {
       const { error } = await supabase
         .from('users')
-        .update(data)
+        .update(payload)
         .eq('id', user.id);
-        
-      if (error) {
-        return { success: false, error: error.message };
-      }
-      
+
+      if (error) return { success: false, error: error.message };
+
       setUser(prev => prev ? { ...prev, ...data } : null);
       return { success: true };
     } catch (error: any) {
